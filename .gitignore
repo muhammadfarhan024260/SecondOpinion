@@ -1,0 +1,7 @@
+__pycache__/
+archive.zip
+data/
+dataset/
+outputs/
+results/
+*.docx

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Opinion</title>
+<style>
+/* NavCorp design system: navy on white and one cool grey family, flat surfaces,
+   radii 6 / 8 / 12, motion only on hover and press, bundled fonts only. */
+@font-face{font-family:"Geist";src:url("/fonts/Geist.woff2") format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:"Big Shoulders Display";src:url("/fonts/BigShouldersDisplay.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;accent-color:#000055;
+--navy:#000055;--navy-2:#15157E;--navy-ink:#00002B;--bg:#F2F3F8;--bg-2:#E7E9F2;--surface:#FFFFFF;--line:#D5D8E6;--ink:#101230;--muted:#575C78;--danger:#A12622;--series:#4B55B8;
+--display:"Big Shoulders Display","Bahnschrift SemiBold Condensed","Arial Narrow",sans-serif;--sans:"Geist","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#A4A9C9 transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--sans);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+::selection{background:var(--navy);color:#fff}
+[hidden]{display:none!important}
+.skip{position:fixed;left:16px;top:-80px;z-index:9;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px}.skip:focus{top:16px}
+
+aside{background:var(--navy);color:#E9EBFA;padding:24px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px}
+aside ::selection{background:#fff;color:var(--navy)}
+.brand{font:800 2.1rem/.95 var(--display);letter-spacing:.07em;text-transform:uppercase;color:#fff;padding:0 8px}
+.brand small{display:block;font:500 .82rem var(--sans);letter-spacing:0;text-transform:none;color:#B0B5DE;margin-top:6px}
+nav{display:flex;flex-direction:column;gap:2px}
+nav button{all:unset;cursor:pointer;padding:9px 12px;border-radius:8px;transition:background .15s ease}
+nav button:hover{background:rgba(255,255,255,.08)}
+nav button[aria-selected=true]{background:rgba(255,255,255,.14);box-shadow:inset 3px 0 0 #fff;font-weight:600}
+nav button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.disclaimer{margin-top:auto;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:10px 12px;font-size:.82rem;color:#E9EBFA}
+
+main{max-width:1180px;width:100%;padding:40px 40px 80px}
+section{display:none}section.on{display:block}
+.crumb{display:flex;align-items:center;gap:9px;font-size:.86rem;color:var(--muted);font-weight:500;margin-bottom:12px}
+.crumb i{width:4px;height:4px;border-radius:50%;background:var(--muted)}
+h1{font:800 clamp(2.4rem,4vw,3.3rem)/.98 var(--display);text-transform:uppercase;letter-spacing:.01em;color:var(--navy);margin:0}
+.lead{font-size:1.1rem;color:var(--muted);max-width:40rem;margin:8px 0 22px}
+h2{font:650 1.25rem var(--sans);color:var(--navy-ink);letter-spacing:-.012em;margin:34px 0 12px;padding-left:14px;border-left:4px solid var(--navy);line-height:1.3}
+h3{font:650 1.05rem var(--sans);color:var(--navy-ink);margin:0 0 8px}
+
+.btn{display:inline-flex;align-items:center;min-height:2.8rem;padding:8px 22px;border-radius:8px;font:600 .98rem var(--sans);background:var(--navy);color:#fff;border:1.5px solid var(--navy);cursor:pointer;transition:background .15s ease,transform .1s ease}
+.btn:hover{background:var(--navy-2);border-color:var(--navy-2)}.btn:active{transform:scale(.98)}
+.btn.quiet{background:transparent;color:var(--navy)}.btn.quiet:hover{background:var(--bg-2)}
+.btn.warn{background:transparent;color:var(--danger);border-color:var(--danger)}.btn.warn:hover{background:var(--danger);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.btn:focus-within,.thumb:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+.desk{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.film{aspect-ratio:1;background:#000;border-radius:8px;display:grid;place-items:center;overflow:hidden;color:#B9BDDD}
+.film img{width:100%;height:100%;object-fit:contain}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:12px 2px}
+.thumb{flex:none;padding:2px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
+.thumb:hover,.thumb[aria-pressed=true]{border-color:var(--navy)}
+.thumb img{width:52px;height:58px;object-fit:cover;display:block;border-radius:6px}
+
+.empty{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;padding:22px 24px;border-radius:12px;background:var(--surface);border:1px dashed #A4A9C9}
+.empty svg{width:38px;height:38px;color:var(--navy);opacity:.8}
+.empty b{display:block;color:var(--navy-ink);font-weight:650}.empty span{color:var(--muted);font-size:.95rem}
+.alert{margin:0 0 14px;padding:12px 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+.alert.warn{border-color:var(--danger);border-left-width:4px}.alert.warn b{color:var(--danger)}
+
+.judges{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.judge.odd{border-color:var(--danger)}
+.verdict{font:800 2.3rem/1.05 var(--display);text-transform:uppercase;color:var(--navy)}
+.sub{font-size:.9rem;color:var(--muted);margin:2px 0 12px}
+.meter{display:grid;grid-template-columns:96px 1fr 46px;gap:8px;align-items:center;font-size:.82rem;color:var(--muted)}
+.meter i{display:block;height:6px;border-radius:6px;background:var(--bg-2);overflow:hidden}.meter i b{display:block;height:100%;background:var(--series)}
+.meter.win{color:var(--ink);font-weight:600}.meter.win i b{background:var(--navy)}
+.judge img{width:100%;margin-top:14px;border-radius:8px;background:#000}
+
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.scroll:not(:has(tr)){display:none}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600;background:var(--bg)}
+.figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:12px}
+.figures figure{margin:0}.figures img{width:100%}
+.note{font-size:.9rem;color:var(--muted)}
+#sheet{display:none}
+
+@media(max-width:900px){body{display:block}aside{position:static;height:auto}nav{flex-direction:row;flex-wrap:wrap}.disclaimer{margin-top:0}main{padding:28px 18px 60px}.desk{grid-template-columns:minmax(0,1fr)}}
+@media print{
+ body{display:block;background:#fff;font-size:12px}aside,main,.skip{display:none}
+ #sheet{display:block;padding:0 4mm}#sheet h1{font-size:2.4rem}
+ #sheet .shots{display:flex;gap:8px;margin:12px 0}#sheet figure{margin:0;flex:1;min-width:0;text-align:center}#sheet img{width:100%}
+ #sheet img,#sheet th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<aside>
+<div class="brand">Second<br>Opinion<small>Alzheimer MRI, CSC 411</small></div>
+<nav role="tablist">
+<button role="tab" data-tab="panel" aria-selected="true">The panel</button>
+<button role="tab" data-tab="batch" aria-selected="false">Batch check</button>
+<button role="tab" data-tab="wall" aria-selected="false">Results wall</button>
+<button role="tab" data-tab="card" aria-selected="false">Model card</button>
+<button role="tab" data-tab="log" aria-selected="false">Session log</button>
+</nav>
+<div class="disclaimer">Student project. Not for medical use.<br><a href="/" style="color:#fff">About this project</a></div>
+</aside>
+<main id="content">
+
+<section id="panel" class="on">
+<div class="crumb">Second Opinion<i></i>The panel</div>
+<h1>The panel</h1>
+<p class="lead">Three models read the same scan and you compare their answers.</p>
+<div class="desk">
+<div>
+<div class="panel">
+<div class="film" id="film">No scan yet</div>
+<div class="strip" id="strip" aria-label="Unseen test scans"></div>
+<div class="row">
+<label class="btn">Open image<input type="file" id="one" accept="image/*"></label>
+<button class="btn quiet" id="report" disabled>Scan report</button>
+</div>
+</div>
+<p class="note">The thumbnails are test images the models never trained on.</p>
+</div>
+<div aria-live="polite">
+<div class="alert warn" id="flag" hidden></div>
+<div class="alert" id="truth" hidden></div>
+<div class="row" id="reveal-row" hidden style="margin-bottom:14px"><button class="btn quiet" id="reveal">Reveal true label</button></div>
+<div class="judges" id="judges"></div>
+<p class="note" id="heatnote" hidden>Blue areas pushed the model towards its answer. This shows where it looked, which is not a medical finding.</p>
+</div>
+</div>
+</section>
+
+<section id="batch">
+<div class="crumb">Second Opinion<i></i>Batch check</div>
+<h1>Batch check</h1>
+<p class="lead">Read many images at once and save the answers.</p>
+<div class="row" style="margin-bottom:14px"><label class="btn">Choose images<input type="file" id="many" accept="image/*" multiple></label><button class="btn quiet" id="csv" disabled>Save as CSV</button><span id="progress" class="note"></span></div>
+<div id="batch-empty"></div>
+<div class="scroll"><table id="batch-table"></table></div>
+</section>
+
+<section id="wall">
+<div class="crumb">Second Opinion<i></i>Results wall</div>
+<h1>Results wall</h1>
+<p class="lead">How each model scored on test images it never saw.</p>
+<div id="wall-empty"></div>
+<p class="note" id="wall-note"></p>
+<div class="scroll"><table id="scores"></table></div>
+<h2>Recall for each stage</h2><div class="scroll"><table id="classes"></table></div>
+<h2>Accuracy on damaged scans</h2><div class="scroll"><table id="robust"></table></div>
+<h2>Charts from the first run</h2>
+<div class="row" id="chart-pick"></div>
+<div class="figures" id="figures"></div>
+</section>
+
+<section id="card">
+<div class="crumb">Second Opinion<i></i>Model card</div>
+<h1>Model card</h1>
+<p class="lead">What these models are, what they were trained on and where they fail.</p>
+<div class="judges">
+<div class="panel"><h3>What it does</h3>Sorts one 2D brain MRI slice into Non, Very Mild, Mild or Moderate Demented. Coursework for CSC 411, Bahria University.</div>
+<div class="panel"><h3>Never use it for</h3>Diagnosis, screening, treatment or any decision about a real person. It has not been checked by clinicians or on another hospital's scans.</div>
+<div class="panel"><h3>Known limits</h3>It always answers with one of four stages, even for a picture that is not a brain. Moderate Demented has very few images. The split is by image, so one person's slices may be in training and testing, which can raise scores.</div>
+</div>
+<h2>Data used</h2>
+<div class="scroll"><table id="counts"></table></div>
+<p class="note" id="dupes"></p>
+</section>
+
+<section id="log">
+<div class="crumb">Second Opinion<i></i>Session log</div>
+<h1>Session log</h1>
+<p class="lead">Scans tried on this computer. Names of your own files are not stored.</p>
+<div class="row" style="margin-bottom:14px"><button class="btn warn" id="clear">Clear log</button></div>
+<div id="log-empty"></div>
+<div class="scroll"><table id="log-table"></table></div>
+</section>
+</main>
+<div id="sheet"></div>
+
+<template id="empty-state"><div class="empty">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+<div><b></b><span></span></div></div></template>
+
+<script>
+const $=id=>document.getElementById(id);
+const nice=c=>({MildDemented:'Mild',ModerateDemented:'Moderate',NonDemented:'Non',VeryMildDemented:'Very mild'})[c];
+const pct=v=>(100*v).toFixed(1)+'%';
+const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+function table(node,head,rows){
+  node.replaceChildren();
+  if(!rows.length)return;
+  const tr=make('tr');head.forEach(h=>tr.append(make('th',h)));node.append(tr);
+  rows.forEach(r=>{const line=make('tr');r.forEach(c=>line.append(make('td',c)));node.append(line)});
+}
+function empty(id,title,hint){
+  if(!title){$(id).replaceChildren();return}
+  const box=$('empty-state').content.cloneNode(true);
+  box.querySelector('b').textContent=title;box.querySelector('span').textContent=hint;$(id).replaceChildren(box);
+}
+function alertBox(node,title,text){node.replaceChildren(make('b',title),document.createTextNode(' '+text));node.hidden=false}
+let info=null,current=null,batch=[];
+
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.tab));
+  if(b.dataset.tab==='log')showLog();
+});
+
+async function judge(body){
+  const r=await fetch('/api/judge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.error);
+  return data;
+}
+const readFile=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+
+async function run(body,source){
+  empty('judges','Reading the scan','The three models are working on it.');
+  ['flag','truth','reveal-row','heatnote'].forEach(i=>$(i).hidden=true);
+  $('report').disabled=true;
+  try{current=await judge(body)}catch(e){empty('judges','That did not work',e.message);return}
+  const img=make('img');img.src=current.scan;img.alt='Chosen scan';$('film').replaceChildren(img);
+  const counts={};current.answers.forEach(a=>counts[a.label]=(counts[a.label]||0)+1);
+  const top=Math.max(...Object.values(counts));
+  $('judges').replaceChildren(...current.answers.map(a=>{
+    const card=make('div',null,'panel judge'+(counts[a.label]===top&&top>1?'':current.answers.length>1?' odd':''));
+    card.append(make('h3',a.model),make('div',nice(a.label),'verdict'),make('div',pct(a.confidence)+' confident, '+a.ms+' ms','sub'));
+    Object.entries(a.probabilities).forEach(([c,p])=>{
+      const row=make('div',null,'meter'+(c===a.label?' win':'')),track=make('i'),fill=make('b');fill.style.width=(100*p)+'%';track.append(fill);
+      row.append(make('span',nice(c)),track,make('span',Math.round(100*p)+'%'));card.append(row);
+    });
+    const heat=make('img');heat.src=a.heatmap;heat.alt='Areas '+a.model+' looked at';card.append(heat);
+    return card;
+  }));
+  if(current.unsure.length)alertBox($('flag'),'Not sure.',current.unsure.join(' and ').replace(/^./,c=>c.toUpperCase())+'.');
+  $('reveal-row').hidden=!current.truth;
+  $('heatnote').hidden=false;$('report').disabled=false;
+  addLog(source,current);
+}
+$('reveal').onclick=()=>{alertBox($('truth'),'True label:',nice(current.truth));$('reveal-row').hidden=true};
+$('one').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';
+  if(f){document.querySelectorAll('.thumb').forEach(t=>t.setAttribute('aria-pressed','false'));run({image:await readFile(f)},'Your image')}
+};
+
+$('report').onclick=async()=>{
+  const sheet=$('sheet');sheet.replaceChildren();
+  sheet.append(make('h1','Scan report'),make('p','Made '+new Date().toLocaleString()+'. Student project, not a medical result.'));
+  const shots=make('div',null,'shots');
+  const add=(src,label)=>{const f=make('figure'),i=make('img');i.src=src;f.append(i,make('figcaption',label));shots.append(f)};
+  add(current.scan,'Scan');current.answers.forEach(a=>add(a.heatmap,a.model));
+  const t=make('table');
+  table(t,['Model','Answer','Confidence',...info.classes.map(nice)],
+    current.answers.map(a=>[a.model,nice(a.label),pct(a.confidence),...info.classes.map(c=>pct(a.probabilities[c]))]));
+  sheet.append(shots,t,make('p',current.unsure.length?'Not sure: '+current.unsure.join(' and ')+'.':'All models agree with high confidence.'),
+    make('p','Heatmaps show where each model looked. They are not a medical finding.'));
+  await Promise.all([...sheet.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+  window.print();
+};
+
+const batchHead=()=>['Image',...Object.keys(info.models),'Flag'];
+$('many').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';batch=[];$('csv').disabled=true;empty('batch-empty');
+  for(const [n,f] of files.entries()){
+    $('progress').textContent='Reading '+(n+1)+' of '+files.length;
+    try{
+      const r=await judge({image:await readFile(f),heatmaps:false});
+      batch.push([f.name,...r.answers.map(a=>nice(a.label)+' ('+pct(a.confidence)+')'),r.unsure.length?'Not sure':'']);
+    }catch(err){batch.push([f.name,...Object.keys(info.models).map(()=>''),'Could not read']);}
+    table($('batch-table'),batchHead(),batch);
+  }
+  $('progress').textContent=files.length+' done';$('csv').disabled=!batch.length;
+};
+$('csv').onclick=()=>{
+  const cell=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+  const text=[batchHead(),...batch].map(r=>r.map(cell).join(',')).join('\r\n');
+  const a=make('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download='batch_results.csv';a.click();URL.revokeObjectURL(a.href);
+};
+
+function store(){try{return JSON.parse(localStorage.getItem('so-log'))||[]}catch(e){return[]}}
+function addLog(source,r){
+  const rows=store();
+  rows.unshift([new Date().toLocaleTimeString(),source,...r.answers.map(a=>nice(a.label)),r.truth?nice(r.truth):'',r.unsure.length?'Not sure':'']);
+  try{localStorage.setItem('so-log',JSON.stringify(rows.slice(0,200)))}catch(e){}
+}
+function showLog(){
+  const rows=store();
+  table($('log-table'),['Time','Scan',...Object.keys(info.models),'True label','Flag'],rows);
+  empty('log-empty',rows.length?'':'No scans yet','Try a scan on the panel and it will appear here.');
+}
+$('clear').onclick=()=>{try{localStorage.removeItem('so-log')}catch(e){}showLog()};
+
+function wall(){
+  const names=Object.keys(info.models),m=info.models;
+  if(!names.length){empty('wall-empty','No results yet','Put the training results in the results folder and restart the app.');return}
+  const ms=v=>pct(v[0])+(v[1]?' ± '+(100*v[1]).toFixed(1):'');
+  $('wall-note').textContent='Average and spread over '+m[names[0]].runs+' training run(s). ResNet is the traditional baseline.';
+  table($('scores'),['Model','Accuracy','Macro F1','Macro AUC','Parameters'],names.map(n=>[n,ms(m[n].metrics.accuracy),ms(m[n].metrics.macro_f1),ms(m[n].metrics.macro_auc),m[n].parameters.toLocaleString()]));
+  table($('classes'),['Model',...info.classes.map(nice)],names.map(n=>[n,...info.classes.map(c=>ms(m[n].per_class[c].recall))]));
+  const tests=Object.keys(m[names[0]].robustness);
+  table($('robust'),['Model',...tests],names.map(n=>[n,...tests.map(t=>ms(m[n].robustness[t]))]));
+  const show=name=>{
+    $('figures').replaceChildren(...['confusion','roc','curves'].map(kind=>{
+      const f=make('figure',null,'panel'),i=make('img');i.src='/api/figure?kind='+kind+'&model='+m[name].number;i.alt=name+' '+kind+' chart';f.append(i);return f}));
+    [...$('chart-pick').children].forEach(b=>b.className='btn'+(b.textContent===name?'':' quiet'));
+  };
+  $('chart-pick').replaceChildren(...names.map(n=>{const b=make('button',n);b.onclick=()=>show(n);return b}));
+  show(names[Math.min(1,names.length-1)]);
+}
+
+(async()=>{
+  info=await (await fetch('/api/info')).json();
+  empty('judges','Choose a scan','Pick a thumbnail on the left, or open your own image.');
+  empty('batch-empty','No images chosen','Choose several scans to fill this table.');
+  /* shuffled, so the position of a thumbnail does not give away its label */
+  info.samples.sort(()=>Math.random()-.5).forEach((s,n)=>{
+    const b=make('button',null,'thumb'),i=make('img');i.src='/api/sample?id='+s.id;i.alt='Test scan '+(n+1);b.append(i);
+    b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{document.querySelectorAll('.thumb').forEach(t=>t.setAttribute('aria-pressed',t===b));run({sample:s.id},'Test scan '+(n+1))};
+    $('strip').append(b);
+  });
+  wall();
+  const counts=info.counts,sets=Object.keys(counts),title={train:'Training',val:'Validation',test:'Testing'};
+  table($('counts'),['Stage',...sets.map(s=>title[s])],sets.length?info.classes.map(c=>[nice(c),...sets.map(s=>counts[s][c])]):[]);
+  $('dupes').textContent=info.duplicates==null?'':'Original dataset only. Exact duplicate images removed before splitting: '+info.duplicates+'.';
+})();
+</script>
+</body>
+</html>

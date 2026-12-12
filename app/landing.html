@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Opinion: Alzheimer MRI classification</title>
+<meta name="description" content="A student project that compares three deep learning models on brain MRI slices. Not for medical use.">
+<style>
+/* NavCorp design system: navy on white, one cool grey family, flat surfaces, radii 6 / 8 / 12 */
+@font-face{font-family:"Geist";src:url("/fonts/Geist.woff2") format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:"Big Shoulders Display";src:url("/fonts/BigShouldersDisplay.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--navy:#000055;--navy-2:#15157E;--navy-ink:#00002B;--bg:#F2F3F8;--bg-2:#E7E9F2;--surface:#fff;--line:#D5D8E6;--ink:#101230;--muted:#575C78;--danger:#A12622;--series:#4B55B8;--soft:#B9BDDD;
+--display:"Big Shoulders Display","Arial Narrow",sans-serif;--sans:"Geist","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 var(--sans);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+::selection{background:var(--navy);color:#fff}
+a{color:var(--navy)}
+a:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.top{background:var(--navy);color:#fff}.top ::selection{background:#fff;color:var(--navy)}.top a{color:#fff}.top a:focus-visible{outline-color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;justify-content:space-between;padding-top:18px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.16)}
+.brand{font:800 1.7rem/1 var(--display);letter-spacing:.07em;text-transform:uppercase}
+.bar nav{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:.93rem}.bar nav a{text-decoration:none;color:#E9EBFA}.bar nav a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:center;padding-top:64px;padding-bottom:72px}
+h1{font:800 clamp(3rem,8vw,5.6rem)/.93 var(--display);text-transform:uppercase;margin:0 0 20px;text-wrap:balance}
+.hero p{font-size:1.15rem;color:#D6D9F2;max-width:34rem;margin:0 0 26px}
+.btn{display:inline-flex;align-items:center;min-height:3rem;padding:8px 24px;border-radius:8px;font-weight:600;text-decoration:none;border:1.5px solid #fff;transition:background .15s ease,transform .1s ease;margin:0 8px 8px 0}
+.top .btn.solid{background:#fff;color:var(--navy)}.top .btn.solid:hover{background:var(--bg-2)}.top .btn:hover{background:rgba(255,255,255,.1)}.btn:active{transform:scale(.98)}
+.film{background:#000;border-radius:12px;border:1px solid rgba(255,255,255,.2);padding:18px;text-align:center}
+.film img{width:100%;max-width:300px;aspect-ratio:176/208;object-fit:contain}
+.film p{margin:8px 0 0;font-size:.88rem;color:#B0B5DE}
+.caution{border:1px solid var(--danger);border-left-width:4px;border-radius:8px;background:var(--surface);padding:14px 18px;margin-top:32px}.caution b{color:var(--danger)}
+section{padding-top:72px}
+h2{font:800 clamp(2rem,4vw,2.8rem)/1 var(--display);text-transform:uppercase;color:var(--navy);margin:0 0 10px}
+.lead{color:var(--muted);max-width:44rem;margin:0 0 26px;font-size:1.08rem}
+h3{font:650 1.15rem var(--sans);color:var(--navy-ink);margin:0 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}.card p{margin:0;color:var(--muted)}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s;border-top:1px solid var(--line)}
+.steps li{counter-increment:s;display:grid;grid-template-columns:56px 200px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.steps li::before{content:counter(s);font:800 2.2rem/1 var(--display);color:var(--series)}
+.stages{display:flex;gap:4px;margin:14px 0 8px}
+.stages span{flex:var(--n);border-radius:6px;font-size:.75rem;font-weight:600;text-align:center;padding:14px 2px;color:#fff;background:var(--navy);white-space:nowrap}
+.stages span.res{background:var(--soft);color:var(--navy-ink)}
+.key{display:flex;gap:18px;font-size:.88rem;color:var(--muted);margin:14px 0 0}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--navy);margin-right:6px}.key i.res{background:var(--soft)}
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}tr:last-child td{border-bottom:0}
+th:first-child,td:first-child{text-align:left}th{background:var(--bg);color:var(--muted)}
+.empty{border:1px dashed #A4A9C9;border-radius:12px;background:var(--surface);padding:22px 24px;color:var(--muted)}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:650;color:var(--navy)}
+details[open] summary{margin-bottom:8px}
+pre{background:var(--navy-ink);color:#E9EBFA;border-radius:8px;padding:16px;overflow-x:auto;font:.88rem/1.7 Consolas,monospace}
+code{font-family:Consolas,monospace;font-size:.92em}
+footer{margin-top:88px;background:var(--navy);color:#B0B5DE;padding:36px 0;font-size:.92rem}footer b{color:#fff}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.steps li{grid-template-columns:40px minmax(0,1fr)}.steps li p{grid-column:2}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top">
+<header class="wrap bar">
+<div class="brand">Second Opinion</div>
+<nav aria-label="Sections"><a href="#how">How it works</a><a href="#models">Models</a><a href="#results">Results</a><a href="#docs">Documentation</a><a href="#team">Team</a><a href="/app">Open the app</a></nav>
+</header>
+<div class="wrap hero">
+<div>
+<h1>One scan.<br>Three opinions.</h1>
+<p>Compare how three deep learning models, each written from scratch, read the same brain MRI slice and sort it into one of four Alzheimer stages.</p>
+<a class="btn solid" href="/app">Open the app</a><a class="btn" href="#docs">Read the documentation</a>
+</div>
+<figure class="film" style="margin:0"><img id="hero-scan" src="/api/sample?id=0" alt="A brain MRI slice from the test set"><p>A slice the models never trained on</p></figure>
+</div>
+</div>
+
+<main class="wrap">
+<div class="caution"><b>Not for medical use.</b> This is university coursework. It cannot diagnose anything and must not guide any decision about a person.</div>
+
+<section id="what">
+<h2>What you can do</h2>
+<div class="grid">
+<div class="card"><h3>Ask the panel</h3><p>Pick a test scan or your own image and see three answers with their confidence.</p></div>
+<div class="card"><h3>See where they looked</h3><p>Heatmaps mark the areas that pushed each model towards its answer.</p></div>
+<div class="card"><h3>Know when to doubt</h3><p>A warning appears when the models disagree or one is under 70% confident.</p></div>
+<div class="card"><h3>Check many at once</h3><p>Read a batch of images, save the answers as CSV and print a one-page scan report.</p></div>
+</div>
+</section>
+
+<section id="how">
+<h2>How it works</h2>
+<p class="lead">The same steps every time, with the test images kept apart until the very end.</p>
+<ol class="steps">
+<li><h3>Original images</h3><p>6,400 slices from the original folder of the Augmented Alzheimer MRI Dataset. The ready-made augmented copies are not used.</p></li>
+<li><h3>Split</h3><p>4,480 for training, 960 for validation and 960 for testing, with every stage in the same proportion. Each image is treated as separate.</p></li>
+<li><h3>Guard against leakage</h3><p>Exact duplicates are searched for, the sets are checked for shared pictures, and normalisation is measured on training images only.</p></li>
+<li><h3>Balance the classes</h3><p>Rare stages are drawn more often. Training images are turned, shifted, flipped and re-lit a little.</p></li>
+<li><h3>Train</h3><p>60 passes with AdamW. The weights kept are the ones that score best on validation.</p></li>
+<li><h3>Test once</h3><p>Accuracy, precision, recall, F1, ROC and confusion matrix, then six kinds of damaged scans.</p></li>
+</ol>
+</section>
+
+<section id="models">
+<h2>The three models</h2>
+<p class="lead">Each has four stages. No pretrained weights are used.</p>
+<div class="grid">
+<div class="card"><h3>ResNet baseline</h3><p>The traditional design (2016), for comparison. 7.0 million parameters.</p><div class="stages" aria-label="Four ResNet stages"><span class="res" style="--n:2">2</span><span class="res" style="--n:2">2</span><span class="res" style="--n:6">6</span><span class="res" style="--n:2">2</span></div></div>
+<div class="card"><h3>Model 1: ConvNeXt V2</h3><p>A recent design (2023) with Global Response Normalisation. 3.4 million parameters.</p><div class="stages" aria-label="Four ConvNeXt V2 stages"><span style="--n:2">2</span><span style="--n:2">2</span><span style="--n:6">6</span><span style="--n:2">2</span></div></div>
+<div class="card"><h3>Model 2: Hybrid</h3><p>ResNet blocks find fine texture first, then ConvNeXt V2 blocks. 3.5 million parameters.</p><div class="stages" aria-label="Two ResNet stages then two ConvNeXt V2 stages"><span class="res" style="--n:2">2</span><span class="res" style="--n:2">2</span><span style="--n:6">6</span><span style="--n:2">2</span></div></div>
+</div>
+<div class="key"><span><i class="res"></i>ResNet blocks</span><span><i></i>ConvNeXt V2 blocks</span><span>Numbers are blocks in each stage</span></div>
+</section>
+
+<section id="results">
+<h2>Results</h2>
+<p class="lead" id="results-note">Average over the training runs, on test images.</p>
+<div id="results-box" class="empty">Results appear here once the models are trained.</div>
+</section>
+
+<section id="docs">
+<h2>Documentation</h2>
+<details open><summary>Run it on your computer</summary>
+<p>You need Python 3.11 or newer. From the project folder:</p>
+<pre>pip install -r requirements.txt
+python app/server.py
+# then open http://127.0.0.1:8000</pre>
+<p>On Windows you can double-click <code>start.bat</code>.</p></details>
+<details><summary>Train the models again</summary>
+<p>Upload <code>Alzheimer_Colab_Run.ipynb</code> to Google Colab, choose a T4 GPU and run the cells from the top. To train on your own machine:</p>
+<pre>python alzheimer.py prepare --zip archive.zip
+python alzheimer.py train --model 1      # 0 baseline, 1 ConvNeXt V2, 2 hybrid
+python alzheimer.py predict --model 1 --image scan.jpg</pre></details>
+<details><summary>What the scores mean</summary>
+<p><b>Accuracy</b> is the share of all answers that are right. <b>Recall</b> is how many real cases of a stage were found. <b>Precision</b> is how often a named stage is right. <b>Macro F1</b> balances precision and recall and gives each stage equal weight. <b>AUC</b> measures how well one stage is separated from the rest.</p></details>
+<details><summary>Limits you should know</summary>
+<p>The split is by image, so slices from one person may appear in both training and testing. That can make scores look better than they would be on new people. Moderate Demented has very few images. The models have only seen this dataset, and they answer with one of four stages even when shown something that is not a brain.</p></details>
+<details><summary>Privacy</summary>
+<p>An image you open is sent to the server running this site, read, and not saved. The session log stays in your browser. Do not upload real patient scans or anything that identifies a person.</p></details>
+<details><summary>Sources</summary>
+<p><a href="https://www.kaggle.com/datasets/uraninjo/augmented-alzheimer-mri-dataset">Augmented Alzheimer MRI Dataset</a> by uraninjo, listed under the GNU Lesser General Public License.<br>
+Woo et al., <a href="https://arxiv.org/abs/2301.00808">ConvNeXt V2</a>, 2023. We use the architecture, not its pretraining method.<br>
+He et al., <a href="https://arxiv.org/abs/1512.03385">Deep Residual Learning for Image Recognition</a>.</p></details>
+</section>
+
+<section id="team">
+<h2>Team</h2>
+<p class="lead">CSC 411 Artificial Intelligence, Bahria University Karachi Campus, Fall 2026. Taught by Engr. Reema Qaiser Khan.</p>
+<div class="grid">
+<div class="card"><h3>Shafaq Abdul Samad</h3></div><div class="card"><h3>Muhammad Farhan</h3></div><div class="card"><h3>Ammad Ahmed</h3></div>
+<div class="card"><h3>Muhammad Sameer</h3></div><div class="card"><h3>Muhammad Waleed Ahmed</h3></div><div class="card"><h3>Arbaz Khan Orakzai</h3></div>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><b>Second Opinion</b><br>Student project. Not a medical device and not for medical use.</div></footer>
+
+<script>
+document.getElementById('hero-scan').onerror=function(){this.closest('figure').hidden=true};
+(async()=>{
+  const info=await (await fetch('/api/info')).json();
+  const names=Object.keys(info.models);
+  if(!names.length)return;
+  const show=v=>(100*v[0]).toFixed(1)+'%'+(v[1]?' ± '+(100*v[1]).toFixed(1):'');
+  const table=document.createElement('table');
+  const row=(cells,tag)=>{const tr=table.insertRow();cells.forEach(c=>{const e=document.createElement(tag);e.textContent=c;tr.append(e)})};
+  row(['Model','Accuracy','Macro F1','Macro AUC'],'th');
+  names.forEach(n=>{const m=info.models[n].metrics;row([n,show(m.accuracy),show(m.macro_f1),show(m.macro_auc)],'td')});
+  const box=document.getElementById('results-box');box.className='scroll';box.replaceChildren(table);
+  document.getElementById('results-note').textContent='Average over '+info.models[names[0]].runs+' training run(s), on test images the models never saw.';
+})();
+</script>
+</body>
+</html>
