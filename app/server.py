@@ -19,6 +19,7 @@ from urllib.parse import parse_qs, urlparse
 import numpy as np
 import torch
 from PIL import Image
+from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -76,7 +77,9 @@ def heatmap(model, x, index, scan):
     cam = (cam / cam.max().clamp_min(1e-9))[0, 0].detach().numpy()
     base = np.asarray(scan.convert('RGB'), dtype='float32')
     colour = np.array([75, 85, 184], dtype='float32')      # NavCorp chart blue, #4B55B8
-    alpha = (0.75 * cam)[..., None]
+    # tint the head only (holes such as the ventricles included), not the empty black background
+    head = ndimage.binary_fill_holes(np.asarray(scan) > 20)
+    alpha = (0.75 * cam * head)[..., None]
     return data_url(Image.fromarray((base * (1 - alpha) + colour * alpha).astype('uint8')))
 
 

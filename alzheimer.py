@@ -50,8 +50,8 @@ DEVICE = ['cpu', 'cuda'][torch.cuda.is_available()]
 # ---------- 2. Prepare: extract only the ORIGINAL images from the zip ----------
 def prepare(args):
     with zipfile.ZipFile(args.zip) as z:
-        members = [n for n in z.namelist()
-                   if n.startswith('OriginalDataset/') and n.lower().endswith('.jpg')]
+        members = list(filter(lambda n: n.startswith('OriginalDataset/')
+                              and n.lower().endswith('.jpg'), z.namelist()))
         for name in members:
             folder, file = Path(name).parts[-2], Path(name).name
             target = DATA_DIR / CLASSES[CLASSES.index(folder)]
@@ -400,7 +400,7 @@ def predict(args):
 
 def demo(args):
     files = json.loads((OUT_DIR / 'split.json').read_text())['test_files']
-    picks = [next(f for f in files if Path(f).parent.name == c) for c in CLASSES]
+    picks = [next(filter(lambda f: Path(f).parent.name == c, files)) for c in CLASSES]
     fig, ax = plt.subplots(len(MODELS), 4, figsize=(13, 3.5 * len(MODELS)))
     for row, number in enumerate(MODELS):
         loaded = load_model(number)

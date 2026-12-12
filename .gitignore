@@ -5,3 +5,5 @@ dataset/
 outputs/
 results/
 *.docx
+report/
+batch_test/
