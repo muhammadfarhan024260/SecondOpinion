@@ -188,13 +188,14 @@ main:has(#panel.on){padding:18px 32px 14px}
 .sheet:last-child{break-after:auto}
 .sheet .rail{width:66px;flex:none;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:24px 0}
 .sheet .rail span{writing-mode:vertical-rl;transform:rotate(180deg);font:800 17px var(--display);letter-spacing:.2em;text-transform:uppercase}
-.sheet .rail .code{font:700 13px Consolas,monospace;letter-spacing:.08em;text-transform:none}
+.sheet .rail .code{font:700 13px var(--sans);letter-spacing:.04em;text-transform:none}
 .sheet .mark{display:grid;grid-template-columns:repeat(2,9px);gap:2px}.sheet .mark i{width:9px;height:9px;background:#fff;border-radius:2px}.sheet .mark i:nth-child(2),.sheet .mark i:nth-child(3){opacity:.45}
 .sheet .frame{flex:1;min-width:0;margin:18px 20px 18px 18px;border:2px solid var(--navy);outline:1px solid var(--navy);outline-offset:4px;padding:18px 24px 14px;display:flex;flex-direction:column}
-.sheet .top{text-align:center;border-bottom:3px double var(--navy);padding-bottom:9px;margin-bottom:12px}
-.sheet h1{font-size:33px}
-.sheet .id{display:flex;justify-content:space-between;align-items:center;margin-top:8px;border-top:1px solid var(--line);padding-top:7px}
-.sheet .code{font-family:Consolas,monospace;font-weight:700;letter-spacing:.06em;white-space:nowrap}
+.sheet .top{display:flex;justify-content:space-between;align-items:center;gap:18px;border-bottom:3px double var(--navy);padding-bottom:10px;margin-bottom:12px}
+.sheet h1{font-size:34px;line-height:1}
+.sheet .facts{display:flex;gap:22px;margin-top:12px}.sheet .facts b{font-size:12.5px}
+.sheet .stamp{text-align:center;flex:none}
+.sheet .code{font-weight:700;letter-spacing:.02em;white-space:nowrap}
 .sheet .bars{display:flex;gap:1.5px;height:20px}.sheet .bars i{background:var(--navy)}
 .sheet h2{font:800 16px var(--display);text-transform:uppercase;letter-spacing:.04em;color:var(--navy);margin:15px 0 7px;padding:0 0 3px;border:0;border-bottom:1px solid var(--navy)}
 .sheet .meta{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:8px}
@@ -217,6 +218,12 @@ main:has(#panel.on){padding:18px 32px 14px}
 .sheet .batch td{padding:4px 7px;height:37px}.sheet .batch img{width:24px;height:29px;object-fit:contain;background:#000;vertical-align:middle;margin-right:8px;border-radius:4px}
 .sheet .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-top:1px solid var(--line);padding-top:8px;font-size:9.5px;color:var(--muted)}
 .sheet .foot strong{color:var(--danger)}
+.field{flex:1;min-width:220px;min-height:2.8rem;padding:8px 14px;border:1.5px solid var(--line);border-radius:8px;font:500 .95rem var(--sans);color:var(--ink);background:var(--surface)}
+.field:focus-visible{outline:2px solid var(--series);outline-offset:2px}
+.seal{border-left:5px solid var(--navy);margin-bottom:14px}.seal .verdict{font-size:1.9rem}.seal p{margin:4px 0 12px;color:var(--muted)}
+.seal.bad{border-left-color:var(--danger)}.seal.bad .verdict{color:var(--danger)}
+.sheet .qr{display:block;width:112px;height:112px;margin:0 auto;border:1px solid var(--line);border-radius:8px;padding:0}.sheet .qr svg{display:block;width:100%;height:100%}
+
 @page{size:A4;margin:0}
 @media print{
  body{display:block;min-height:0;background:#fff}aside,main,.skip,.curtain{display:none!important}
@@ -230,7 +237,7 @@ main:has(#panel.on){padding:18px 32px 14px}
 <div class="curtain tab off" id="tabcurtain" role="status"><span class="loader" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="tabname"></span></div>
 <a class="skip" href="#content">Skip to content</a>
 <aside>
-<div class="brand">Second<br>Opinion<small>Alzheimer MRI, CSC 411</small></div>
+<div class="brand">Second<br>Opinion<small>Alzheimer MRI classification</small></div>
 <nav role="tablist">
 <button role="tab" data-tab="panel" aria-selected="true">The panel</button>
 <button role="tab" data-tab="batch" aria-selected="false">Batch check</button>
@@ -238,6 +245,7 @@ main:has(#panel.on){padding:18px 32px 14px}
 <button role="tab" data-tab="wall" aria-selected="false">Results wall</button>
 <button role="tab" data-tab="card" aria-selected="false">Model card</button>
 <button role="tab" data-tab="log" aria-selected="false">Session log</button>
+<button role="tab" data-tab="verify" aria-selected="false">Verify report</button>
 </nav>
 <div class="disclaimer">Student project. Not for medical use.<br><a href="/" style="color:#fff">About this project</a></div>
 </aside>
@@ -323,9 +331,9 @@ a model is, not whether it is right.</p>
 <h1>Model card</h1>
 <p class="lead">What these models are, what they were trained on and where they fail.</p>
 <div class="judges">
-<div class="panel"><h3>What it does</h3>Sorts one 2D brain MRI slice into Non, Very Mild, Mild or Moderate Demented. Coursework for CSC 411, Bahria University.</div>
+<div class="panel"><h3>What it does</h3>Sorts one 2D brain MRI slice into Non, Very Mild, Mild or Moderate Demented. Artificial Intelligence coursework, Bahria University.</div>
 <div class="panel"><h3>Never use it for</h3>Diagnosis, screening, treatment or any decision about a real person. It has not been checked by clinicians or on another hospital's scans.</div>
-<div class="panel"><h3>Known limits</h3>It always answers with one of four stages, even for a picture that is not a brain. Moderate Demented has very few images. The split is by image, so one person's slices may be in training and testing, which can raise scores.</div>
+<div class="panel"><h3>Known limits</h3>It always answers with one of four stages, even for a picture that is not a brain. Moderate Demented has very few images. The split is by image, so one person's slices are in both training and testing, which raises scores. In one test with whole people held out, accuracy fell to about 48 to 53%.</div>
 </div>
 <h2>Data used</h2>
 <div class="scroll"><table id="counts"></table></div>
@@ -344,8 +352,23 @@ a model is, not whether it is right.</p>
 <div id="reports-empty"></div>
 <div class="scroll"><table id="reports-table"></table></div>
 </section>
+
+<section id="verify">
+<div class="crumb">Second Opinion<i></i>Verify report</div>
+<h1>Verify report</h1>
+<p class="lead">Check that a printed report matches what this site recorded when it was made.</p>
+<form class="row" id="verify-form" style="margin-bottom:14px">
+  <input id="verify-link" class="field" type="text" autocomplete="off" aria-label="Report number or link" placeholder="Type the report number, for example SO-SC-261212-1A2B-3C4D, or paste the report link">
+  <button class="btn">Check</button>
+</form>
+<div id="verify-out"></div>
+<h2>Reports made on this computer</h2>
+<div id="mine-empty"></div>
+<div class="scroll"><table id="mine-table"></table></div>
+</section>
 </main>
 <div id="sheet"></div>
+<script src="/vendor/qrcode.js"></script>
 
 <template id="empty-state"><div class="empty">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
@@ -433,6 +456,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
   const swap=()=>{
     document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.tab));
     if(b.dataset.tab==='log')showLog();
+    if(b.dataset.tab==='verify')showMine();
     scrollTo(0,0);
     reveal($(b.dataset.tab));
   };
@@ -539,19 +563,33 @@ function reportId(kind,content){
     date:d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};
 }
 const bars=print=>'<span class="bars" aria-hidden="true">'+[...print].map(h=>'<i style="width:'+(1+parseInt(h,16)%4)+'px"></i>').join('')+'</span>';
-function sheetPage(id,title,body,page,pages){
+/* the server signs a short record; the link (and its QR code) carries the record and the signature */
+async function signedLink(record){
+  try{
+    const r=await fetch('/api/sign',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(record)});
+    const data=await r.json();if(!r.ok||!data.token)return null;
+    return location.origin+'/app#verify='+data.token;
+  }catch(e){return null}
+}
+function scanMark(id,link){
+  if(!link||!window.qrcode)return bars(id.print);
+  const q=window.qrcode(0,'L');q.addData(link);q.make();
+  return '<span class="qr" data-link="'+link+'">'+q.createSvgTag({cellSize:2,margin:8,scalable:true})+'</span>';
+}
+function sheetPage(id,title,body,page,pages,link){
   return '<div class="sheet"><div class="rail"><div class="mark"><i></i><i></i><i></i><i></i></div><span>Second Opinion</span><span class="code">'+id.code+'</span></div>'+
-    '<div class="frame"><div class="top"><h1>'+title+'</h1><div class="id"><span>Report no. <span class="code">'+id.code+'</span></span>'+bars(id.print)+'<span>Issued '+id.date+'</span></div></div>'+
-    body+'<div class="foot"><div><strong>Not a diagnosis. Not for medical use.</strong><br>University coursework, CSC 411, Bahria University Karachi.</div>'+
+    '<div class="frame"><div class="top"><div><h1>'+title+'</h1><div class="facts"><div><small>Report no.</small><b class="code">'+id.code+'</b></div><div><small>Issued</small><b>'+id.date+'</b></div></div></div>'+
+    (page===1?'<div class="stamp">'+scanMark(id,link)+(link?'<small>Scan to verify</small>':'')+'</div>':'')+'</div>'+
+    body+'<div class="foot"><div><strong>Not a diagnosis. Not for medical use.</strong><br>Artificial Intelligence coursework, Bahria University Karachi.</div>'+
     '<div style="text-align:right"><span class="code">'+id.code+'</span><br>Page '+page+' of '+pages+'</div></div></div></div>';
 }
 const metaRow=pairs=>'<div class="meta">'+pairs.map(([k,v])=>'<div><small>'+k+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>';
 
-async function printSheet(id,kind,summary,markup){
+async function printSheet(id,kind,summary,markup,link){
   $('sheet').innerHTML=markup;
   await Promise.all([...$('sheet').querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
   const list=stored('so-reports');
-  list.unshift([id.code,kind,summary,new Date().toLocaleString()]);
+  list.unshift([id.code,kind,summary,new Date().toLocaleString(),link||'']);
   try{localStorage.setItem('so-reports',JSON.stringify(list.slice(0,100)))}catch(e){}
   const title=document.title;document.title=id.code;   /* becomes the suggested file name */
   window.print();
@@ -565,14 +603,15 @@ async function busy(button,work){
 $('report').onclick=()=>busy($('report'),async()=>{
   const r=current,labels=r.answers.map(a=>a.label),answer=commonest(labels),agree=labels.filter(l=>l===answer).length;
   const id=reportId('SC',r.scan+JSON.stringify(r.answers.map(a=>a.probabilities)));
-  const body=metaRow([['Date',id.date],['Source',r.source],['Models',r.answers.length+', run 1'],['Status',r.unsure.length?'Needs a second look':'Models agree']])+
+  const body=metaRow([['Date',id.date],['Source',r.source],['Models',r.answers.length+' models'],['Status',r.unsure.length?'Needs a second look':'Models agree']])+
     '<h2>Reading</h2><div class="reading-row"><img src="'+r.scan+'" alt="Scan"><div><div>Most common answer, '+agree+' of '+labels.length+' models</div><div class="answer">'+nice(answer)+' demented</div>'+
     (r.unsure.length?'<div class="caution"><b>Not sure.</b> '+esc(r.unsure.join(' and ').replace(/^./,c=>c.toUpperCase()))+'. Do not rely on this answer.</div>':'')+'</div></div>'+
     '<h2>Confidence for every stage</h2><table><tr><th>Model</th>'+info.classes.map(c=>'<th>'+nice(c)+'</th>').join('')+'</tr>'+
     r.answers.map(a=>'<tr><td>'+esc(a.model)+'</td>'+info.classes.map(c=>'<td class="'+(c===a.label?'win':'')+'">'+pct(a.probabilities[c])+'</td>').join('')+'</tr>').join('')+'</table>'+
     '<h2>Where each model looked</h2><div class="heats">'+r.answers.map(a=>'<figure><img src="'+a.heatmap+'" alt="'+esc(a.model)+' heatmap"><figcaption>'+esc(a.model)+'<small>'+PART_TEXT(a.model)+'</small></figcaption></figure>').join('')+'</div>'+
     '<p style="margin:8px 0 0;color:var(--muted)">Blue areas pushed a model towards its answer. A heatmap is not a medical finding.</p>';
-  await printSheet(id,'Single scan',nice(answer)+(r.unsure.length?', not sure':''),sheetPage(id,'Scan reading report',body,1,1));
+  const link=await signedLink({id:id.code,answers:r.answers.map(a=>[a.model,a.label,a.confidence]),unsure:r.unsure.length>0});
+  await printSheet(id,'Single scan',nice(answer)+(r.unsure.length?', not sure':''),sheetPage(id,'Scan reading report',body,1,1,link),link);
 });
 
 $('batch-report').onclick=()=>busy($('batch-report'),async()=>{
@@ -588,10 +627,12 @@ $('batch-report').onclick=()=>busy($('batch-report'),async()=>{
       (r.answers?r.answers.map(a=>'<td>'+nice(a.label)+' <span style="color:var(--muted)">'+pct(a.confidence)+'</span></td>').join(''):names.map(()=>'<td></td>').join(''))+
       '<td class="red">'+(r.answers?(r.unsure?'Not sure':''):'Unreadable')+'</td></tr>').join('')+'</table>';
   const tile=(label,n)=>'<div class="tile"><small>'+label+'</small><b>'+n+'</b></div>';
-  const summary=metaRow([['Date',id.date],['Images',rows.length+' scans'],['Models',names.length+', run 1'],['Status',flagged?flagged+' need a second look':'Models agree on all']])+
+  const summary=metaRow([['Date',id.date],['Images',rows.length+' scans'],['Models',names.length+' models'],['Status',flagged?flagged+' need a second look':'Models agree on all']])+
     '<h2>Summary</h2><div class="tiles">'+tile('Scans',rows.length)+tile('Not sure',flagged)+['NonDemented','VeryMildDemented','MildDemented','ModerateDemented'].map(c=>tile(nice(c),tally[c]||0)).join('')+'</div>';
-  const pages=chunks.map((chunk,n)=>sheetPage(id,'Batch check report',(n?'':summary)+'<h2>Answer for each scan'+(n?', continued':'')+'</h2>'+table(chunk),n+1,chunks.length));
-  await printSheet(id,'Batch check',rows.length+' scans, '+flagged+' not sure',pages.join(''));
+  const totals=names.map((name,m)=>[name,info.classes.map(c=>read.filter(r=>r.answers[m].label===c).length)]);
+  const link=await signedLink({id:id.code,count:rows.length,unsure:flagged,totals});
+  const pages=chunks.map((chunk,n)=>sheetPage(id,'Batch check report',(n?'':summary)+'<h2>Answer for each scan'+(n?', continued':'')+'</h2>'+table(chunk),n+1,chunks.length,link));
+  await printSheet(id,'Batch check',rows.length+' scans, '+flagged+' not sure',pages.join(''),link);
 });
 
 const batchHead=()=>['Image',...Object.keys(info.models),'Flag'];
@@ -668,10 +709,47 @@ function showLog(){
   table($('log-table'),['Time','Scan',...Object.keys(info.models),'True label','Flag'],rows);
   empty('log-empty',rows.length?'':'No scans yet','Try a scan on the panel and it will appear here.');
   const made=stored('so-reports');
-  table($('reports-table'),['Report code','Type','Result','Made'],made);
+  table($('reports-table'),['Report code','Type','Result','Made'],made.map(r=>r.slice(0,4)));
   empty('reports-empty',made.length?'':'No reports yet','Save a PDF report and its code will be listed here.');
 }
 $('clear').onclick=()=>{try{localStorage.removeItem('so-log');localStorage.removeItem('so-reports')}catch(e){}showLog()};
+
+/* ---- Verify report ---- */
+async function checkReport(text){
+  const token=String(text).split('#verify=').pop().trim();
+  const show=(bad,title,note,extra)=>{
+    const card=make('div',null,'panel seal'+(bad?' bad':''));card.append(make('div',title,'verdict'),make('p',note));
+    if(extra)card.append(extra);$('verify-out').replaceChildren(card);rise([card]);
+  };
+  if(!token){$('verify-out').replaceChildren();return}
+  const typed=/^SO-/i.test(token);
+  let record;
+  try{
+    const r=await fetch('/api/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(typed?{code:token}:{token})});
+    const data=await r.json();if(!r.ok)throw new Error(data.error);record=data.record;
+  }catch(e){show(true,'Could not check',e.message&&e.message.length<120?e.message:'The number or link is incomplete, or the server did not answer.');return}
+  if(!record){show(true,'No match',typed?'No report with this number was recorded here. Check each character.':'This link was changed, or this site did not make it.');return}
+  const box=make('div',null,'scroll'),grid=make('table');box.append(grid);
+  if(record.answers)table(grid,['Model','Answer','Confidence'],record.answers.map(([n,label,p])=>[n,nice(label),pct(p)]));
+  else table(grid,['Model',...info.classes.map(nice)],record.totals.map(([n,values])=>[n,...values]));
+  const when=new Date(record.made).toLocaleString('en-GB',{dateStyle:'long',timeStyle:'short'});
+  const facts=record.answers?(record.unsure?'Marked Not sure.':'The models agreed.'):record.count+' scans, '+record.unsure+' marked Not sure.';
+  show(false,'Matches our record',record.id+', made '+when+'. '+facts+' Compare this with the printed page. It does not show that an answer is medically right.',box);
+}
+function showMine(){
+  const made=stored('so-reports').filter(r=>r[4]);
+  table($('mine-table'),['Report code','Type','Result','Made',''],made.map(r=>{
+    const b=make('button','Check','btn quiet');b.type='button';b.onclick=()=>{$('verify-link').value=r[4];checkReport(r[4]);scrollTo({top:0,behavior:still()?'auto':'smooth'})};
+    return [...r.slice(0,4),b]}));
+  empty('mine-empty',made.length?'':'No reports yet','Save a PDF report and you can check it here.');
+}
+$('verify-form').onsubmit=e=>{e.preventDefault();checkReport($('verify-link').value)};
+function openFromLink(){
+  if(!location.hash.startsWith('#verify='))return;
+  document.querySelector('[data-tab=verify]').click();
+  $('verify-link').value=location.href;checkReport(location.hash);
+}
+addEventListener('hashchange',openFromLink);
 
 function wall(){
   const names=Object.keys(info.models),m=info.models;
@@ -776,6 +854,7 @@ $('lab-file').onchange=async e=>{
     $('lab-strip').append(c);
   });
   wall();
+  openFromLink();
   const counts=info.counts,sets=Object.keys(counts),title={train:'Training',val:'Validation',test:'Testing'};
   table($('counts'),['Stage',...sets.map(s=>title[s])],sets.length?info.classes.map(c=>[nice(c),...sets.map(s=>counts[s][c])]):[]);
   $('dupes').textContent=info.duplicates==null?'':'Original dataset only. Exact duplicate images removed before splitting: '+info.duplicates+'.';

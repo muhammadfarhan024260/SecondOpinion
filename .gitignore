@@ -8,3 +8,8 @@ results/
 report/
 batch_test/
 experiments/runs/
+.report-key
+report-records.json
+web/dist/
+web/models/
+web/vendor/

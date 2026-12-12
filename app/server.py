@@ -9,6 +9,7 @@ import base64
 import io
 import json
 import math
+import re
 import statistics
 import sys
 import time
@@ -23,8 +24,9 @@ from PIL import Image
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(ROOT / 'app')]
 import alzheimer as az  # noqa: E402
+import signing  # noqa: E402
 
 NAMES = {0: 'ResNet baseline', 1: 'ConvNeXt V2', 2: 'Hybrid'}
 UNSURE_BELOW = 0.70          # a warning only; the predicted class never changes
@@ -192,11 +194,20 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         query = parse_qs(url.query)
         try:
-            if url.path in ('/', '/app'):
+            # some PDF readers send the # of a report link as %23
+            broken = re.fullmatch(r'/app%23verify(?:=|%3D)([\w.-]+)', self.path)
+            if broken:
+                self.send_response(302)
+                self.send_header('Location', '/app#verify=' + broken[1])
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+            elif url.path in ('/', '/app'):
                 page = {'/': 'landing.html', '/app': 'index.html'}[url.path]
                 self.send((ROOT / 'app' / page).read_bytes(), 'text/html; charset=utf-8')
             elif url.path in ('/fonts/Geist.woff2', '/fonts/BigShouldersDisplay.woff2'):
                 self.send((ROOT / 'app' / url.path[1:]).read_bytes(), 'font/woff2')
+            elif url.path == '/vendor/qrcode.js':
+                self.send((ROOT / 'app' / url.path[1:]).read_bytes(), 'text/javascript')
             elif url.path == '/api/info':
                 self.send(summary())
             elif url.path == '/api/sample':
@@ -217,11 +228,18 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get('Content-Length', 0))
         # only this page may ask, and only for reasonably small images
         local = self.headers.get('Content-Type', '').startswith('application/json')
-        if self.path not in ('/api/judge', '/api/stress') or not local or not 0 < length <= MAX_BYTES:
+        if self.path not in ('/api/judge', '/api/stress', '/api/sign', '/api/verify') or not local or not 0 < length <= MAX_BYTES:
             self.send({'error': 'Send one image smaller than 7 MB.'}, status=400)
             return
         try:
             body = json.loads(self.rfile.read(length))
+            if self.path == '/api/sign':
+                self.send({'token': signing.sign(body)})
+                return
+            if self.path == '/api/verify':
+                found = signing.lookup(body['code']) if body.get('code') else signing.check(body['token'])
+                self.send({'record': found})
+                return
             truth = None
             if body.get('sample') is not None:
                 source = State.samples[int(body['sample'])]

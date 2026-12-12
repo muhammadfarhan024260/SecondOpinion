@@ -1,6 +1,6 @@
 # Second Opinion: Alzheimer MRI classification
 
-CSC 411 Artificial Intelligence, Bahria University Karachi Campus, Fall 2026.
+Artificial Intelligence, Bahria University Karachi Campus, Fall 2026.
 **Student project. Not a medical device and not for medical use.**
 
 Three models, written from scratch in PyTorch, sort a brain MRI slice into Non, Very Mild,
