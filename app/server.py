@@ -8,6 +8,7 @@ import argparse
 import base64
 import io
 import json
+import math
 import statistics
 import sys
 import time
@@ -110,6 +111,41 @@ def judge(source, with_heatmaps):
     return {'scan': data_url(scan), 'answers': answers, 'unsure': reasons}
 
 
+# how far each slider may go: the same kinds of damage the robustness tests use
+LIMITS = {'noise': (0.0, 0.25), 'brightness': (-0.35, 0.35), 'rotation': (-60.0, 60.0), 'blur': (0, 6)}
+
+
+def damage(x, noise, brightness, rotation, blur, seed=123):
+    """x is one scan as the models see it, shape (1, 1, 128, 128), values 0 to 1."""
+    turn = math.radians(rotation)
+    theta = torch.tensor([[[math.cos(turn), -math.sin(turn), 0.0], [math.sin(turn), math.cos(turn), 0.0]]])
+    grid = torch.nn.functional.affine_grid(theta, x.shape, align_corners=False)
+    x = torch.nn.functional.grid_sample(x, grid, align_corners=False)
+    for _ in range(int(blur)):
+        x = torch.nn.functional.avg_pool2d(x, 3, stride=1, padding=1)
+    x = x + brightness
+    # the same noise pattern every time, so only its strength changes as the slider moves
+    x = x + noise * torch.randn(x.shape, generator=torch.Generator().manual_seed(seed))
+    return x.clamp(0, 1)
+
+
+def stress(source, settings):
+    scan = Image.open(source).convert('L')
+    raw = io.BytesIO()
+    scan.save(raw, 'PNG')
+    raw.seek(0)
+    values = {k: min(max(float(settings.get(k, 0)), low), high) for k, (low, high) in LIMITS.items()}
+    x = damage(torch.from_numpy(az.read_image(raw))[None, None], **values)
+    answers = []
+    with LOCK:
+        for number, (model, mean, std) in State.models.items():
+            p = az.probabilities(model, x, mean, std)[0]
+            index = int(p.argmax())
+            answers.append({'model': NAMES[number], 'label': az.CLASSES[index], 'confidence': float(p[index])})
+    shown = Image.fromarray((x[0, 0].numpy() * 255).round().astype('uint8')).resize(scan.size, Image.BILINEAR)
+    return {'scan': data_url(shown), 'answers': answers}
+
+
 def summary():
     """Mean and spread over every seed, read from the saved metrics files."""
     table = {}
@@ -181,7 +217,7 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get('Content-Length', 0))
         # only this page may ask, and only for reasonably small images
         local = self.headers.get('Content-Type', '').startswith('application/json')
-        if self.path != '/api/judge' or not local or not 0 < length <= MAX_BYTES:
+        if self.path not in ('/api/judge', '/api/stress') or not local or not 0 < length <= MAX_BYTES:
             self.send({'error': 'Send one image smaller than 7 MB.'}, status=400)
             return
         try:
@@ -192,7 +228,10 @@ class Handler(BaseHTTPRequestHandler):
                 truth = source.parent.name
             else:
                 source = io.BytesIO(base64.b64decode(body['image'].split(',', 1)[-1]))
-            result = judge(source, bool(body.get('heatmaps', True)))
+            if self.path == '/api/stress':
+                result = stress(source, body)
+            else:
+                result = judge(source, bool(body.get('heatmaps', True)))
             result['truth'] = truth
             self.send(result)
         except Exception as problem:  # a broken file must not stop the demo

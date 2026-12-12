@@ -85,6 +85,37 @@ th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:
 .figures figure{margin:0}.figures img{width:100%}
 .note{font-size:.9rem;color:var(--muted)}
 #sheet{display:none}
+#figures{grid-template-columns:repeat(2,minmax(0,1fr))}
+#figures figure:nth-child(3){grid-column:1/-1}
+#figures figure{display:grid;place-items:center;padding:10px}
+#figures img{display:block;width:auto;max-width:100%;max-height:min(320px,38vh);transition:opacity .45s ease,transform .45s ease}#figures img.out{opacity:0;transform:translateY(8px)}
+#chart-pick .btn{transition:background-color .35s ease,color .35s ease,border-color .35s ease}
+@media(max-width:900px){#figures{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#figures img,#chart-pick .btn{transition:none}}
+
+/* tabs other than The Panel: shimmer blocks in the shape of the page, then pieces rise one by one */
+.sk:not(tr){position:relative;color:transparent!important;border-color:transparent!important;pointer-events:none}
+.sk:not(tr) *{visibility:hidden!important}
+.sk:not(tr)::after,tr.sk>*::after{content:"";position:absolute;inset:0;border-radius:8px;background:linear-gradient(90deg,#E7E9F2 30%,#F7F8FC 50%,#E7E9F2 70%) 0 0/300% 100%;animation:shine 1.3s linear infinite}
+tr.sk>*{position:relative;color:transparent!important}tr.sk>* *{visibility:hidden}tr.sk>*::after{inset:13px 14px;border-radius:6px}
+.rise{animation:rise .5s cubic-bezier(.2,.7,.3,1) backwards;animation-delay:calc(var(--n)*70ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.rise .bar-track b{animation:grow .8s ease backwards;animation-delay:calc(var(--n)*70ms + .2s)}
+@keyframes grow{from{width:0}}
+.hold>div:first-child{flex:1}.hold .bar-track{margin:6px 0 2px}.hold.flipped .bar-track b{background:var(--danger)}
+@media(prefers-reduced-motion:reduce){.rise,.rise .bar-track b,.sk::after,tr.sk>*::after{animation:none}}
+
+.lab{display:grid;grid-template-columns:300px minmax(260px,1fr) minmax(240px,1fr);gap:16px;align-items:start}
+.lab .film{aspect-ratio:176/208}
+.slide{margin-bottom:18px}.slide label{display:flex;justify-content:space-between;font-weight:600;font-size:.94rem}
+.slide label span{color:var(--muted);font-weight:500}
+.slide input{width:100%;margin:6px 0 0}
+#lab-answers{display:grid;gap:12px}
+.hold{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.hold .verdict{font-size:1.8rem}
+.hold.flipped{border-color:var(--danger);border-left-width:4px}.hold.flipped .verdict,.hold.flipped p{color:var(--danger)}
+.lab-card p{margin:6px 0 0;font-size:.85rem;color:var(--muted)}
+@media(max-width:1100px){.lab{grid-template-columns:1fr 1fr}#lab-answers{grid-column:1/-1}}
+@media(max-width:700px){.lab{grid-template-columns:1fr}}
 
 /* loaders: four squares lighting in turn, and grey placeholders for content on its way */
 .loader{display:inline-grid;grid-template-columns:repeat(2,1fr);gap:3px;width:26px;height:26px;flex:none}
@@ -108,8 +139,6 @@ th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:
 .reader .btn{min-height:2.2rem;padding:4px 14px;font-size:.86rem}
 .file{display:flex;align-items:center;gap:10px}.file img,.file .skeleton{width:34px;height:40px;object-fit:contain;background-color:#000;border-radius:6px;flex:none}
 .file .skeleton{background-color:var(--bg-2)}
-tr.in td{animation:arrive .35s ease both}@keyframes arrive{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){tr.in td{animation:none}}
 /* The panel fits one screen: your scan on the left, the answers on the right, sizes follow the window height.
    The scan and every heatmap share one frame shape, so they line up. */
 main:has(#panel.on){padding:18px 32px 14px}
@@ -205,6 +234,7 @@ main:has(#panel.on){padding:18px 32px 14px}
 <nav role="tablist">
 <button role="tab" data-tab="panel" aria-selected="true">The panel</button>
 <button role="tab" data-tab="batch" aria-selected="false">Batch check</button>
+<button role="tab" data-tab="stress" aria-selected="false">Stress lab</button>
 <button role="tab" data-tab="wall" aria-selected="false">Results wall</button>
 <button role="tab" data-tab="card" aria-selected="false">Model card</button>
 <button role="tab" data-tab="log" aria-selected="false">Session log</button>
@@ -255,6 +285,23 @@ main:has(#panel.on){padding:18px 32px 14px}
 </div>
 <div id="batch-empty"></div>
 <div class="scroll"><table id="batch-table"></table></div>
+</section>
+
+<section id="stress">
+<div class="crumb">Second Opinion<i></i>Stress lab</div>
+<h1>Stress lab</h1>
+<p class="lead">Try to fool the models. Damage a scan with the sliders and watch when an answer changes.</p>
+<div class="lab">
+  <div class="panel">
+    <div class="film" id="lab-film">Pick a scan</div>
+    <div class="strip" id="lab-strip"></div>
+    <label class="btn quiet">Open your own image<input type="file" id="lab-file" accept="image/*"></label>
+  </div>
+  <div class="panel" id="lab-sliders"></div>
+  <div id="lab-answers"></div>
+</div>
+<p class="note">The first answer on the undamaged scan is the one each model is compared with. This shows how steady
+a model is, not whether it is right.</p>
 </section>
 
 <section id="wall">
@@ -346,6 +393,39 @@ function parts(name){
 function alertBox(node,title,text){node.replaceChildren(make('b',title),document.createTextNode(' '+text));node.hidden=false}
 let info=null,current=null,batch=[],batchFull=[];
 
+const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* numbers run up to their value; the text always ends exactly as it was written */
+function countUp(node,wait){
+  const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT),found=[];
+  /* t.full keeps the written text, so starting again half way can never save a half-counted number */
+  while(walker.nextNode()){const t=walker.currentNode,full=t.full??t.nodeValue;if(/\d%|^\d{1,3}(,\d{3})*$|^\d+$/.test(full))found.push([t,t.full=full,t.turn=(t.turn||0)+1])}
+  if(!found.length)return;
+  const show=k=>found.forEach(([t,full,turn])=>turn===t.turn&&(t.nodeValue=k>=1?full:full.replace(/(\d+\.\d+(?=%))|(\d+(?=%))|(^[\d,]+$)/g,m=>{
+    const places=(m.split('.')[1]||'').length,value=+m.replace(/,/g,'')*k;
+    return places?value.toFixed(places):Math.round(value).toLocaleString(m.includes(',')?'en-US':undefined,{useGrouping:m.includes(',')})})));
+  show(0);
+  const start=performance.now()+wait,step=now=>{const k=Math.min(1,Math.max(0,(now-start)/800));show(k);if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+function rise(nodes){
+  if(still())return;
+  nodes.forEach((e,n)=>{
+    const at=Math.min(n,12);e.style.setProperty('--n',at);e.classList.remove('rise');void e.offsetWidth;e.classList.add('rise');
+    clearTimeout(e.settle);e.settle=setTimeout(()=>e.classList.remove('rise'),2000);countUp(e,at*70);
+  });
+}
+let unveil;
+function reveal(section){
+  clearTimeout(unveil);
+  document.querySelectorAll('.sk[data-veil]').forEach(e=>{e.classList.remove('sk');delete e.dataset.veil});
+  if(section.id==='panel'||still())return;
+  const all=[...section.querySelectorAll('.row,.panel,.empty,tr,h2,p.note')].filter(e=>e.getClientRects().length&&!e.classList.contains('sk'));
+  const list=all.filter(e=>!all.some(o=>o!==e&&o.contains(e)));
+  list.forEach(e=>{e.classList.add('sk');e.dataset.veil='1'});
+  /* the tab cover lifts first, so the blocks are seen before the pieces arrive */
+  unveil=setTimeout(()=>{list.forEach(e=>{e.classList.remove('sk');delete e.dataset.veil});rise(list)},850);
+}
+
 let turning;
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
   if(b.getAttribute('aria-selected')==='true')return;
@@ -354,6 +434,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.tab));
     if(b.dataset.tab==='log')showLog();
     scrollTo(0,0);
+    reveal($(b.dataset.tab));
   };
   clearTimeout(turning);
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return swap();
@@ -536,7 +617,7 @@ function addRow(cells,fresh){
   if(!node.rows.length){const head=make('tr');batchHead().forEach(h=>head.append(make('th',h)));node.append(head)}
   const line=make('tr',null,fresh?'in':'');
   cells.forEach(c=>{const td=make('td');td.append(c);line.append(td)});
-  node.append(line);return line;
+  node.append(line);if(fresh)rise([line]);return line;
 }
 function fileCell(name,src){
   const box=make('span',null,'file');
@@ -601,15 +682,81 @@ function wall(){
   table($('classes'),['Model',...info.classes.map(nice)],names.map(n=>[n,...info.classes.map(c=>ms(m[n].per_class[c].recall))]));
   const tests=Object.keys(m[names[0]].robustness);
   table($('robust'),['Model',...tests],names.map(n=>[n,...tests.map(t=>ms(m[n].robustness[t]))]));
-  const show=name=>{
-    $('figures').replaceChildren(...['confusion','roc','curves'].map(kind=>{
-      const f=make('figure',null,'panel'),i=make('img',null,'wait'),busy=loader('Drawing chart');i.onload=()=>{i.className='';busy.remove()};i.onerror=()=>busy.replaceChildren('Chart not available');
-      i.src='/api/figure?kind='+kind+'&model='+m[name].number;i.alt=name+' '+kind+' chart';f.append(i,busy);return f}));
+  /* the three cards stay put; only the pictures fade out and in, so switching never jumps */
+  const kinds=['confusion','roc','curves'];let turn=0;
+  $('figures').replaceChildren(...kinds.map(()=>{const f=make('figure',null,'panel sk');f.append(make('img',null,'out'));return f}));
+  const show=async name=>{
+    const mine=++turn,figures=[...$('figures').children];
     [...$('chart-pick').children].forEach(b=>b.className='btn'+(b.textContent===name?'':' quiet'));
+    const loaded=await Promise.all(kinds.map(kind=>{const i=make('img',null,'out');i.src='/api/figure?kind='+kind+'&model='+m[name].number;i.alt=name+' '+kind+' chart';return i.decode().then(()=>i,()=>null)}));
+    if(mine!==turn)return;
+    const gentle=!still()&&!figures[0].classList.contains('sk');
+    figures.forEach(f=>f.firstChild.classList.add('out'));
+    if(gentle)await wait(420);
+    if(mine!==turn)return;
+    figures.forEach((f,n)=>{
+      const i=loaded[n];f.classList.remove('sk');
+      if(!i){f.replaceChildren('Chart not available');return}
+      i.style.transitionDelay=(n*90)+'ms';f.replaceChildren(i);void i.offsetWidth;i.classList.remove('out');
+    });
   };
   $('chart-pick').replaceChildren(...names.map(n=>{const b=make('button',n);b.onclick=()=>show(n);return b}));
   show(names[Math.min(1,names.length-1)]);
 }
+
+/* ---- Stress lab ---- */
+const SLIDERS=[['noise','Noise',0,0.25,0.005,v=>v.toFixed(3)],['brightness','Brightness',-0.35,0.35,0.01,v=>(v>0?'+':'')+v.toFixed(2)],
+  ['rotation','Rotation',-60,60,1,v=>v+'°'],['blur','Blur',0,6,1,v=>v?v+(v>1?' passes':' pass'):'none']];
+let lab={source:null,clean:null,broke:{},ticket:0,timer:0,fresh:false};
+const labValues=()=>Object.fromEntries(SLIDERS.map(([k])=>[k,+$('lab-'+k).value]));
+function labLabels(){SLIDERS.forEach(([k,,,,,show])=>$('lab-'+k+'-v').textContent=show(+$('lab-'+k).value))}
+const labLock=on=>$('lab-sliders').querySelectorAll('input,button').forEach(e=>e.disabled=on);
+function labReset(){SLIDERS.forEach(([k])=>$('lab-'+k).value=0);labLabels()}
+const damaged=v=>SLIDERS.filter(([k])=>v[k]).map(([k,name,,,,show])=>name.toLowerCase()+' '+show(v[k])).join(', ');
+async function labAsk(){
+  if(!lab.source)return;
+  const mine=++lab.ticket,values=labValues();
+  let data;
+  try{
+    const r=await fetch('/api/stress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...lab.source,...values})});
+    data=await r.json();if(!r.ok)throw new Error(data.error);
+  }catch(e){if(mine===lab.ticket){labLock(false);$('lab-film').classList.remove('sk');$('lab-film').replaceChildren('No scan');empty('lab-answers','That did not work',e.message)}return}
+  if(mine!==lab.ticket)return;
+  const img=make('img');img.alt='Damaged scan';img.src=data.scan;$('lab-film').classList.remove('sk');$('lab-film').replaceChildren(img);
+  if(!lab.clean&&!damaged(values)){lab.clean=data.answers;labLock(false)}
+  if(!lab.clean)return;
+  $('lab-answers').replaceChildren(...data.answers.map((a,i)=>{
+    const was=lab.clean[i].label,flipped=a.label!==was;
+    if(flipped&&!lab.broke[a.model])lab.broke[a.model]=damaged(values);
+    const card=make('div',null,'panel lab-card hold'+(flipped?' flipped':'')),left=make('div'),right=make('div',pct(a.confidence),'sub');
+    left.append(make('h3',a.model),make('div',nice(a.label),'verdict'),
+      make('p',flipped?'Changed its mind: it first said '+nice(was)+'.':lab.broke[a.model]?'Back to its first answer.':'Still saying what it said at the start.'));
+    if(lab.broke[a.model])left.append(make('p','First broke at '+lab.broke[a.model]+'.'));
+    const track=make('div',null,'bar-track'),fill=make('b');fill.style.width=(100*a.confidence)+'%';track.append(fill);left.children[1].after(track);
+    card.append(left,right);return card;
+  }));
+  if(lab.fresh){lab.fresh=false;rise([...$('lab-answers').children])}
+}
+function labPick(source){
+  lab.source=source;lab.clean=null;lab.broke={};lab.fresh=true;labReset();labLock(true);
+  $('lab-film').classList.add('sk');$('lab-film').replaceChildren();
+  $('lab-answers').replaceChildren(...Object.keys(info.models).map(name=>{
+    const card=make('div',null,'panel lab-card hold sk'),left=make('div');
+    left.append(make('h3',name),make('div','Reading','verdict'),make('div',null,'bar-track'),make('p','Waiting for the answer.'));card.append(left);return card;
+  }));
+  labAsk();
+}
+$('lab-sliders').append(...SLIDERS.map(([k,name,min,max,step])=>{
+  const box=make('div',null,'slide'),label=make('label',name),shown=make('span'),input=make('input');
+  input.type='range';input.id='lab-'+k;input.min=min;input.max=max;input.step=step;input.value=0;shown.id='lab-'+k+'-v';label.htmlFor=input.id;label.append(shown);
+  input.oninput=()=>{labLabels();clearTimeout(lab.timer);lab.timer=setTimeout(labAsk,90)};
+  box.append(label,input);return box;
+}));
+const reset=make('button','Reset the damage','btn quiet');reset.onclick=()=>{labReset();lab.broke={};lab.fresh=true;labAsk()};$('lab-sliders').append(reset);labLabels();
+$('lab-file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';e.target.blur();
+  if(f){document.querySelectorAll('#lab-strip .thumb').forEach(t=>t.setAttribute('aria-pressed','false'));labPick({image:await readFile(f)})}
+};
 
 (async()=>{
   try{info=await (await fetch('/api/info')).json()}
@@ -622,8 +769,11 @@ function wall(){
   info.samples.sort(()=>Math.random()-.5).forEach((s,n)=>{
     const b=make('button',null,'thumb'),i=make('img');i.src='/api/sample?id='+s.id;i.alt='Test scan '+(n+1);b.append(i);
     b.setAttribute('aria-pressed','false');
-    b.onclick=()=>{document.querySelectorAll('.thumb').forEach(t=>t.setAttribute('aria-pressed',t===b));run({sample:s.id},'Test scan '+(n+1))};
+    b.onclick=()=>{document.querySelectorAll('#strip .thumb').forEach(t=>t.setAttribute('aria-pressed',t===b));run({sample:s.id},'Test scan '+(n+1))};
     $('strip').append(b);
+    const c=b.cloneNode(true);
+    c.onclick=()=>{document.querySelectorAll('#lab-strip .thumb').forEach(t=>t.setAttribute('aria-pressed',t===c));labPick({sample:s.id})};
+    $('lab-strip').append(c);
   });
   wall();
   const counts=info.counts,sets=Object.keys(counts),title={train:'Training',val:'Validation',test:'Testing'};

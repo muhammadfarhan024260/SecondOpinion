@@ -313,6 +313,29 @@ def corrupt(x):
     }
 
 
+def confusion_three(number, model, x, y, tr, va, te, mean, std, path):
+    """One figure with the confusion matrix for training, validation and test images."""
+    short = [c.replace('Demented', '') for c in CLASSES]
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.6))
+    for ax, part, title in zip(axes, (tr, va, te), ('Training', 'Validation', 'Testing')):
+        pred = probabilities(model, x[part], mean, std).argmax(1)
+        cm = confusion_matrix(y[part].numpy(), pred, labels=range(len(CLASSES)))
+        ax.imshow(cm, cmap='Blues')
+        ax.set_xticks(range(4), short, rotation=25)
+        ax.set_yticks(range(4), short)
+        ax.set_xlabel('predicted')
+        ax.set_ylabel('actual')
+        ax.set_title(f'{title} ({len(part)} images)')
+        for i in range(4):
+            for j in range(4):
+                ax.text(j, i, cm[i, j], ha='center', va='center',
+                        color=['black', 'white'][int(cm[i, j] > cm.max() / 2)])
+    fig.suptitle(f'Model {number}: confusion matrices')
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
 def evaluate(number, model, x, y, tr, va, te, mean, std, params, best_epoch, history):
     y_test = y[te].numpy()
     start = time.time()
@@ -363,6 +386,7 @@ def evaluate(number, model, x, y, tr, va, te, mean, std, params, best_epoch, his
                     color=['black', 'white'][int(cm[i, j] > cm.max() / 2)])
     fig.tight_layout()
     fig.savefig(OUT_DIR / f'confusion{number}.png', dpi=150)
+    confusion_three(number, model, x, y, tr, va, te, mean, std, OUT_DIR / f'confusion_all{number}.png')
 
     fig, ax = plt.subplots(figsize=(5.5, 5))
     for i, name in enumerate(short):
