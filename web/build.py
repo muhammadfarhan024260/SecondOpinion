@@ -33,9 +33,10 @@ def copy(source, target):
 
 
 def main():
-    if DIST.exists():
-        shutil.rmtree(DIST, ignore_errors=True)
     DIST.mkdir(exist_ok=True)
+    for old in DIST.iterdir():          # start clean, but keep the link to the Vercel project
+        if old.name != '.vercel':
+            shutil.rmtree(old) if old.is_dir() else old.unlink()
     server.load_everything()
 
     page = (ROOT / 'app' / 'index.html').read_text(encoding='utf-8')
