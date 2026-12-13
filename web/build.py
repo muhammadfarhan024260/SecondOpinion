@@ -72,6 +72,8 @@ def main():
     for name in ('_signing.js', 'sign.js', 'verify.js'):
         copy(WEB / 'api' / name, DIST / 'api' / name)
     copy(WEB / 'vercel.json', DIST / 'vercel.json')
+    for name in ('og.png', 'apple-touch-icon.png', 'favicon.ico', 'robots.txt', 'sitemap.xml'):
+        copy(WEB / 'seo' / name, DIST / name)
 
     size = sum(p.stat().st_size for p in DIST.rglob('*') if p.is_file())
     biggest = max((p for p in DIST.rglob('*') if p.is_file()), key=lambda p: p.stat().st_size)
