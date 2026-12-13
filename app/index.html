@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Second Opinion</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000055'/%3E%3Cg fill='%23fff'%3E%3Crect x='7' y='7' width='8' height='8' rx='2'/%3E%3Crect x='17' y='7' width='8' height='8' rx='2' opacity='.5'/%3E%3Crect x='7' y='17' width='8' height='8' rx='2' opacity='.5'/%3E%3Crect x='17' y='17' width='8' height='8' rx='2'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* NavCorp design system: navy on white and one cool grey family, flat surfaces,
    radii 6 / 8 / 12, bundled fonts only. Motion on hover and press, plus the reading animation. */
@@ -100,7 +101,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:
 tr.sk>*{position:relative;color:transparent!important}tr.sk>* *{visibility:hidden}tr.sk>*::after{inset:13px 14px;border-radius:6px}
 .rise{animation:rise .5s cubic-bezier(.2,.7,.3,1) backwards;animation-delay:calc(var(--n)*70ms)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
-.rise .bar-track b{animation:grow .8s ease backwards;animation-delay:calc(var(--n)*70ms + .2s)}
+.rise .bar-track b,.rise .meter i b{animation:grow .8s ease backwards;animation-delay:calc(var(--n)*70ms + .2s)}
 @keyframes grow{from{width:0}}
 .hold>div:first-child{flex:1}.hold .bar-track{margin:6px 0 2px}.hold.flipped .bar-track b{background:var(--danger)}
 @media(prefers-reduced-motion:reduce){.rise,.rise .bar-track b,.sk::after,tr.sk>*::after{animation:none}}
@@ -109,7 +110,19 @@ tr.sk>*{position:relative;color:transparent!important}tr.sk>* *{visibility:hidde
 .lab .film{aspect-ratio:176/208}
 .slide{margin-bottom:18px}.slide label{display:flex;justify-content:space-between;font-weight:600;font-size:.94rem}
 .slide label span{color:var(--muted);font-weight:500}
-.slide input{width:100%;margin:6px 0 0}
+/* sliders drawn here, because each browser's own version looks different */
+.slide input{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:2px 0 0;background:transparent;cursor:pointer}
+.slide input::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:var(--line)}
+.slide input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border:3px solid #fff;border-radius:50%;background:var(--navy);box-shadow:0 0 0 1.5px var(--navy);transition:transform .1s ease}
+.slide input::-moz-range-track{height:6px;border-radius:6px;background:var(--line)}
+.slide input::-moz-range-thumb{width:14px;height:14px;border:3px solid #fff;border-radius:50%;background:var(--navy);box-shadow:0 0 0 1.5px var(--navy)}
+.slide input:active::-webkit-slider-thumb{transform:scale(1.15)}
+.slide input:focus-visible{outline:2px solid var(--series);outline-offset:2px;border-radius:8px}
+/* a plain rounded scrollbar instead of the one with arrows */
+@supports selector(::-webkit-scrollbar){
+ *{scrollbar-width:auto;scrollbar-color:auto}
+ ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#A4A9C9;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+}
 #lab-answers{display:grid;gap:12px}
 .hold{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.hold .verdict{font-size:1.8rem}
 .hold.flipped{border-color:var(--danger);border-left-width:4px}.hold.flipped .verdict,.hold.flipped p{color:var(--danger)}
@@ -178,11 +191,58 @@ main:has(#panel.on){padding:18px 32px 14px}
 .curtain{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#000055;color:#fff;font:800 2rem/1 var(--display);letter-spacing:.07em;text-transform:uppercase;transition:opacity .25s ease,visibility .25s;animation:giveup 0s 8s forwards}
 .curtain .loader{width:44px;height:44px;gap:5px}
 .curtain.off{opacity:0;visibility:hidden}
+
+/* first visit: the four squares fly together, a scan line passes, the name rises letter by letter */
+.intro .loader,.intro>span:last-child{display:none}
+.intro .show{display:flex;flex-direction:column;align-items:center;gap:22px}
+.show{display:none}
+.stage{position:relative;width:104px;height:104px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stage i{border-radius:10px;background:#fff;animation:fly .7s cubic-bezier(.2,.8,.2,1) both}
+.stage i:nth-child(2),.stage i:nth-child(3){opacity:.45}
+.stage i:nth-child(1){--x:-34px;--y:-34px}.stage i:nth-child(2){--x:34px;--y:-34px;animation-delay:.08s}
+.stage i:nth-child(3){--x:-34px;--y:34px;animation-delay:.16s}.stage i:nth-child(4){--x:34px;--y:34px;animation-delay:.24s}
+.stage b{position:absolute;left:-18px;right:-18px;top:0;height:3px;border-radius:3px;background:#9DA6FF;box-shadow:0 0 18px 6px rgba(157,166,255,.45);opacity:0;animation:scanpass 1s ease-in-out .55s both}
+.name{display:flex;font:800 2.9rem/1 var(--display);letter-spacing:.1em;text-transform:uppercase;white-space:pre}
+.name em{font-style:normal;animation:letter .5s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(.6s + var(--n)*45ms)}
+.line{width:220px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}.line b{display:block;height:100%;background:#fff;animation:filling 1.9s cubic-bezier(.4,.1,.3,1) both}
+.says{font:500 .95rem var(--sans);letter-spacing:0;text-transform:none;color:#B0B5DE;animation:letter .6s ease 1.25s both}
+@keyframes fly{from{opacity:0;transform:translate(var(--x),var(--y)) scale(.6)}}
+@keyframes scanpass{0%{opacity:0;top:0}15%,85%{opacity:1}100%{opacity:0;top:100%}}
+@keyframes letter{from{opacity:0;transform:translateY(16px)}}
+@keyframes filling{from{width:0}to{width:100%}}
+@media(max-width:520px){.name{font-size:2rem}}
 @keyframes giveup{to{visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.curtain{transition:none}}
 .curtain.tab{left:240px;background:var(--bg);color:var(--navy);animation:none}
 @media(max-width:900px){.curtain.tab{left:0}}
 @media(max-width:900px){.side{border:0;padding:0}.results{padding:0}body{display:block}aside{position:static;height:auto}nav{flex-direction:row;flex-wrap:wrap}.disclaimer{margin-top:0}main{padding:28px 18px 60px}.desk{grid-template-columns:minmax(0,1fr)}}
+/* phones and narrow windows. "screen" keeps these out of printed reports, whose A4 pages are narrow too */
+@media screen and (max-width:900px){
+ aside{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"brand note" "nav nav";gap:8px 12px;align-items:center;padding:10px 14px 8px}
+ .brand{grid-area:brand;font-size:1.35rem;padding:0;white-space:nowrap}.brand br,.brand small{display:none}.brand::first-line{line-height:1}
+ .disclaimer{grid-area:note;justify-self:end;text-align:right;border:0;padding:0;font-size:.72rem;line-height:1.35;color:#B0B5DE}.disclaimer br{display:none}.disclaimer a{display:block}
+ nav{grid-area:nav;flex-wrap:nowrap;overflow-x:auto;gap:4px;margin:0 -14px;padding:2px 14px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+ nav button{flex:none;white-space:nowrap;padding:8px 12px;font-size:.93rem}
+ nav button[aria-selected=true]{box-shadow:inset 0 -3px 0 #fff}
+ main,main:has(#panel.on){padding:16px 14px 48px}
+ #panel .desk{grid-template-columns:minmax(0,1fr);gap:22px}
+ #panel .film{height:auto;width:min(100%,260px)}
+ #panel .side{scroll-margin-top:110px}
+ #panel .reading{height:auto;min-height:42px;white-space:normal}
+ .thumb img{width:60px;height:68px}.thumb.skeleton{width:67px;height:75px}
+ #panel .row .btn,.reading .btn,.reader .btn{min-height:2.75rem}
+ .judges{grid-template-columns:minmax(0,1fr)}
+ .judge img,.judge .shot{height:auto;width:min(100%,280px)}
+ .status{flex-basis:100%}.status .alert.warn{min-width:0;flex-basis:100%}
+ h2{margin-top:26px}
+}
+@media screen and (max-width:520px){
+ h1{font-size:2.2rem}.head h1{font-size:2rem}
+ th,td{padding:8px 6px}table{font-size:.8rem}th{white-space:normal;vertical-align:bottom;line-height:1.3}th:first-child,td:first-child{padding-left:10px;white-space:normal}
+ .field{flex-basis:100%}.field+.btn{flex:1;justify-content:center}
+ .empty{grid-template-columns:1fr;gap:8px;padding:18px}
+ .reader{grid-template-columns:minmax(0,1fr)}.reader canvas{justify-self:center}
+}
 /* printed reports: A4 pages with a navy side rail and a double ruled frame */
 .sheet{width:210mm;height:296.5mm;display:flex;overflow:hidden;background:#fff;font-size:11.5px;line-height:1.45;break-after:page}
 .sheet:last-child{break-after:auto}
@@ -233,11 +293,19 @@ main:has(#panel.on){padding:18px 32px 14px}
 </style>
 </head>
 <body>
-<div class="curtain" id="curtain" role="status"><span class="loader" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Second Opinion</span></div>
+<div class="curtain" id="curtain" role="status"><div class="show" aria-hidden="true"><div class="stage"><i></i><i></i><i></i><i></i><b></b></div><div class="name"><em style="--n:0">S</em><em style="--n:1">e</em><em style="--n:2">c</em><em style="--n:3">o</em><em style="--n:4">n</em><em style="--n:5">d</em><em style="--n:6"> </em><em style="--n:7">O</em><em style="--n:8">p</em><em style="--n:9">i</em><em style="--n:10">n</em><em style="--n:11">i</em><em style="--n:12">o</em><em style="--n:13">n</em></div><div class="line"><b></b></div><div class="says">Three models read every scan</div></div><span class="loader" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Second Opinion</span></div>
+<script>
+(()=>{const c=document.getElementById('curtain');let seen=false;
+  try{seen=sessionStorage.getItem('so-intro');sessionStorage.setItem('so-intro','1')}catch(e){}
+  const full=!seen&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash.startsWith('#verify=');
+  if(full){c.classList.add('intro');c.classList.remove('off')}
+  window.introLeft=()=>full?Math.max(0,2200-performance.now()):0;
+})();
+</script>
 <div class="curtain tab off" id="tabcurtain" role="status"><span class="loader" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="tabname"></span></div>
 <a class="skip" href="#content">Skip to content</a>
 <aside>
-<div class="brand">Second<br>Opinion<small>Alzheimer MRI classification</small></div>
+<div class="brand">Second <br>Opinion<small>Alzheimer MRI classification</small></div>
 <nav role="tablist">
 <button role="tab" data-tab="panel" aria-selected="true">The panel</button>
 <button role="tab" data-tab="batch" aria-selected="false">Batch check</button>
@@ -441,8 +509,10 @@ let unveil;
 function reveal(section){
   clearTimeout(unveil);
   document.querySelectorAll('.sk[data-veil]').forEach(e=>{e.classList.remove('sk');delete e.dataset.veil});
-  if(section.id==='panel'||still())return;
-  const all=[...section.querySelectorAll('.row,.panel,.empty,tr,h2,p.note')].filter(e=>e.getClientRects().length&&!e.classList.contains('sk'));
+  if(still())return;
+  /* The panel has its own layout: heading, the two column titles, your scan, the answers */
+  const pick=section.id==='panel'?'.head,.colhead,.side>.panel,#judges>*':'.row,.panel,.empty,tr,h2,p.note';
+  const all=[...section.querySelectorAll(pick)].filter(e=>e.getClientRects().length&&!e.classList.contains('sk'));
   const list=all.filter(e=>!all.some(o=>o!==e&&o.contains(e)));
   list.forEach(e=>{e.classList.add('sk');e.dataset.veil='1'});
   /* the tab cover lifts first, so the blocks are seen before the pieces arrive */
@@ -453,6 +523,7 @@ let turning;
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
   if(b.getAttribute('aria-selected')==='true')return;
   document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));
+  if(matchMedia('(max-width:900px)').matches){b.scrollIntoView({block:'nearest',inline:'center'});scrollTo(0,0)}
   const swap=()=>{
     document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.tab));
     if(b.dataset.tab==='log')showLog();
@@ -509,6 +580,8 @@ async function run(body,source){
   const mine=++latest;stopReading();
   $('judges').replaceChildren(...placeholders());
   $('film').replaceChildren(loader(''));
+  /* on a phone the sample strip sits below the scan, so bring the scan back into view */
+  if(matchMedia('(max-width:900px)').matches)document.querySelector('#panel .side').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   ['flag','truth','reveal-row'].forEach(i=>$(i).hidden=true);$('heatnote').style.visibility='hidden';
   $('report').disabled=true;
   let data;
@@ -755,7 +828,7 @@ function wall(){
   const names=Object.keys(info.models),m=info.models;
   if(!names.length){empty('wall-empty','No results yet','Put the training results in the results folder and restart the app.');return}
   const ms=v=>pct(v[0])+(v[1]?' ± '+(100*v[1]).toFixed(1):'');
-  $('wall-note').textContent='Average and spread over '+m[names[0]].runs+' training run(s). ResNet is the traditional baseline.';
+  $('wall-note').textContent=(m[names[0]].runs>1?'Average and spread over '+m[names[0]].runs+' training runs.':'One training run of 120 epochs.')+' ResNet is the traditional baseline.';
   table($('scores'),['Model','Accuracy','Macro F1','Macro AUC','Parameters'],names.map(n=>[n,ms(m[n].metrics.accuracy),ms(m[n].metrics.macro_f1),ms(m[n].metrics.macro_auc),m[n].parameters.toLocaleString()]));
   table($('classes'),['Model',...info.classes.map(nice)],names.map(n=>[n,...info.classes.map(c=>ms(m[n].per_class[c].recall))]));
   const tests=Object.keys(m[names[0]].robustness);
@@ -840,8 +913,8 @@ $('lab-file').onchange=async e=>{
   try{info=await (await fetch('/api/info')).json()}
   catch(e){$('curtain').classList.add('off');$('strip').replaceChildren();$('film').replaceChildren('No scan yet');empty('judges','The server did not answer','Check that it is running, then reload the page.');return}
   $('strip').replaceChildren();$('film').replaceChildren('No scan yet');
-  setTimeout(()=>$('curtain').classList.add('off'),350);
-  empty('judges','Choose a scan','Pick a thumbnail on the left, or open your own image.');
+  setTimeout(()=>{$('curtain').classList.add('off');reveal(document.querySelector('section.on'))},Math.max(350,introLeft()));
+  empty('judges','Choose a scan','Pick a sample scan, or open your own image.');
   empty('batch-empty','No images chosen','Choose several scans to fill this table.');
   /* shuffled, so the position of a thumbnail does not give away its label */
   info.samples.sort(()=>Math.random()-.5).forEach((s,n)=>{

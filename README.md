@@ -35,7 +35,7 @@ Run `Alzheimer_Colab_Run.ipynb` on a Colab T4 GPU, or locally:
 ## Data and method
 Original images only (6,400). Stratified 70/15/15 split by image with a fixed seed, duplicate and
 overlap checks, normalisation from training images, square-root class-weighted sampling and light
-augmentation on training batches only. 60 epochs of AdamW with warm-up and cosine decay; the
+augmentation on training batches only. 120 epochs of AdamW with warm-up and cosine decay; the
 checkpoint with the best validation macro F1 is kept.
 
 ## Limits

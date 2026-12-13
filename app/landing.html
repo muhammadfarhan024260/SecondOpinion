@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Second Opinion: Alzheimer MRI classification</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000055'/%3E%3Cg fill='%23fff'%3E%3Crect x='7' y='7' width='8' height='8' rx='2'/%3E%3Crect x='17' y='7' width='8' height='8' rx='2' opacity='.5'/%3E%3Crect x='7' y='17' width='8' height='8' rx='2' opacity='.5'/%3E%3Crect x='17' y='17' width='8' height='8' rx='2'/%3E%3C/g%3E%3C/svg%3E">
 <meta name="description" content="A student project that compares three deep learning models on brain MRI slices. Not for medical use.">
 <style>
 /* NavCorp design system: navy on white, one cool grey family, flat surfaces, radii 6 / 8 / 12 */
@@ -72,14 +73,53 @@ footer{margin-top:88px;background:var(--navy);color:#B0B5DE;padding:36px 0;font-
 .curtain{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#000055;color:#fff;font:800 2rem/1 var(--display);letter-spacing:.07em;text-transform:uppercase;transition:opacity .25s ease,visibility .25s;animation:giveup 0s 8s forwards}
 .curtain .loader{width:44px;height:44px;gap:5px}
 .curtain.off{opacity:0;visibility:hidden}
+
+/* first visit: the four squares fly together, a scan line passes, the name rises letter by letter */
+.intro .loader,.intro>span:last-child{display:none}
+.intro .show{display:flex;flex-direction:column;align-items:center;gap:22px}
+.show{display:none}
+.stage{position:relative;width:104px;height:104px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stage i{border-radius:10px;background:#fff;animation:fly .7s cubic-bezier(.2,.8,.2,1) both}
+.stage i:nth-child(2),.stage i:nth-child(3){opacity:.45}
+.stage i:nth-child(1){--x:-34px;--y:-34px}.stage i:nth-child(2){--x:34px;--y:-34px;animation-delay:.08s}
+.stage i:nth-child(3){--x:-34px;--y:34px;animation-delay:.16s}.stage i:nth-child(4){--x:34px;--y:34px;animation-delay:.24s}
+.stage b{position:absolute;left:-18px;right:-18px;top:0;height:3px;border-radius:3px;background:#9DA6FF;box-shadow:0 0 18px 6px rgba(157,166,255,.45);opacity:0;animation:scanpass 1s ease-in-out .55s both}
+.name{display:flex;font:800 2.9rem/1 var(--display);letter-spacing:.1em;text-transform:uppercase;white-space:pre}
+.name em{font-style:normal;animation:letter .5s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(.6s + var(--n)*45ms)}
+.line{width:220px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}.line b{display:block;height:100%;background:#fff;animation:filling 1.9s cubic-bezier(.4,.1,.3,1) both}
+.says{font:500 .95rem var(--sans);letter-spacing:0;text-transform:none;color:#B0B5DE;animation:letter .6s ease 1.25s both}
+@keyframes fly{from{opacity:0;transform:translate(var(--x),var(--y)) scale(.6)}}
+@keyframes scanpass{0%{opacity:0;top:0}15%,85%{opacity:1}100%{opacity:0;top:100%}}
+@keyframes letter{from{opacity:0;transform:translateY(16px)}}
+@keyframes filling{from{width:0}to{width:100%}}
+@media(max-width:520px){.name{font-size:2rem}}
 @keyframes giveup{to{visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.curtain{transition:none}}
 @media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.steps li{grid-template-columns:40px minmax(0,1fr)}.steps li p{grid-column:2}}
+@media(max-width:600px){
+ .wrap{padding:0 16px}
+ .bar{padding-top:14px;padding-bottom:10px;gap:8px}
+ .bar nav{width:100%;gap:0 18px;white-space:nowrap}.bar nav a{padding:6px 0}
+ .hero{padding-top:32px;padding-bottom:40px;gap:28px}
+ .hero .btn{width:100%;justify-content:center;margin:0 0 10px}
+ section{padding-top:48px}
+ th,td{padding:9px 6px}table{font-size:.8rem}th{white-space:normal;line-height:1.3}
+ .key{flex-wrap:wrap;gap:6px 16px}
+ footer{margin-top:56px}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="curtain off" id="curtain" role="status"><span class="loader" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Second Opinion</span></div>
+<div class="curtain off" id="curtain" role="status"><div class="show" aria-hidden="true"><div class="stage"><i></i><i></i><i></i><i></i><b></b></div><div class="name"><em style="--n:0">S</em><em style="--n:1">e</em><em style="--n:2">c</em><em style="--n:3">o</em><em style="--n:4">n</em><em style="--n:5">d</em><em style="--n:6"> </em><em style="--n:7">O</em><em style="--n:8">p</em><em style="--n:9">i</em><em style="--n:10">n</em><em style="--n:11">i</em><em style="--n:12">o</em><em style="--n:13">n</em></div><div class="line"><b></b></div><div class="says">Three models read every scan</div></div><span class="loader" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Second Opinion</span></div>
+<script>
+(()=>{const c=document.getElementById('curtain');let seen=false;
+  try{seen=sessionStorage.getItem('so-intro');sessionStorage.setItem('so-intro','1')}catch(e){}
+  const full=!seen&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash.startsWith('#verify=');
+  if(full){c.classList.add('intro');c.classList.remove('off')}
+  window.introLeft=()=>full?Math.max(0,2200-performance.now()):0;
+})();
+</script>
 <div class="top">
 <header class="wrap bar">
 <div class="brand">Second Opinion</div>
@@ -116,7 +156,7 @@ footer{margin-top:88px;background:var(--navy);color:#B0B5DE;padding:36px 0;font-
 <li><h3>Split</h3><p>4,480 for training, 960 for validation and 960 for testing, with every stage in the same proportion. Each image is treated as separate.</p></li>
 <li><h3>Guard against leakage</h3><p>Exact duplicates are searched for, the sets are checked for shared pictures, and normalisation is measured on training images only.</p></li>
 <li><h3>Balance the classes</h3><p>Rare stages are drawn more often. Training images are turned, shifted, flipped and re-lit a little.</p></li>
-<li><h3>Train</h3><p>60 passes with AdamW. The weights kept are the ones that score best on validation.</p></li>
+<li><h3>Train</h3><p>120 passes with AdamW. The weights kept are the ones that score best on validation.</p></li>
 <li><h3>Test once</h3><p>Accuracy, precision, recall, F1, ROC and confusion matrix, then six kinds of damaged scans.</p></li>
 </ol>
 </section>
@@ -180,6 +220,7 @@ document.querySelectorAll('a[href="/"],a[href="/app"]').forEach(a=>a.addEventLis
   if(!(e.ctrlKey||e.metaKey||e.shiftKey||e.button))document.getElementById('curtain').classList.remove('off');
 }));
 addEventListener('pageshow',e=>e.persisted&&document.getElementById('curtain').classList.add('off'));
+setTimeout(()=>document.getElementById('curtain').classList.add('off'),introLeft());
 (async()=>{
   const none=()=>document.getElementById('results-box').textContent='Results appear here once the models are trained.';
   let info;try{info=await (await fetch('/api/info')).json()}catch(e){none();return}
@@ -191,7 +232,7 @@ addEventListener('pageshow',e=>e.persisted&&document.getElementById('curtain').c
   row(['Model','Accuracy','Macro F1','Macro AUC'],'th');
   names.forEach(n=>{const m=info.models[n].metrics;row([n,show(m.accuracy),show(m.macro_f1),show(m.macro_auc)],'td')});
   const box=document.getElementById('results-box');box.className='scroll';box.replaceChildren(table);
-  document.getElementById('results-note').textContent='Average over '+info.models[names[0]].runs+' training run(s), on test images the models never saw.';
+  document.getElementById('results-note').textContent=(info.models[names[0]].runs>1?'Average over '+info.models[names[0]].runs+' training runs':'One training run of 120 epochs')+', on test images the models never trained on.';
 })();
 </script>
 </body>

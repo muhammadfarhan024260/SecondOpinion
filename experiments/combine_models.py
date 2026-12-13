@@ -18,7 +18,8 @@ import alzheimer as az  # noqa: E402
 x, y, tr, va, te, mean, std, info = az.load_split()
 parts = {'val': va, 'test': te}
 probs = {}
-for seed in range(3):
+SEEDS = sorted(int(p.name[4:]) for p in (ROOT / 'results').glob('seed*') if p.is_dir())
+for seed in SEEDS:
     for number in range(3):
         az.OUT_DIR = ROOT / 'results' / f'seed{seed}'
         model, m, s = az.load_model(number)
@@ -47,13 +48,13 @@ for mirror in (False, True):
         row = {'option': name + note}
         for part in parts:
             got = [score(np.mean([probs[seed, n, part, mirror] for n in members], axis=0), part)
-                   for seed in range(3)]
+                   for seed in SEEDS]
             row[part] = np.mean(got, axis=0).round(2).tolist()
         rows.append(row)
     row = {'option': 'All nine models' + note}
     for part in parts:
         row[part] = [round(v, 2) for v in score(
-            np.mean([probs[seed, n, part, mirror] for seed in range(3) for n in range(3)], axis=0), part)]
+            np.mean([probs[seed, n, part, mirror] for seed in SEEDS for n in range(3)], axis=0), part)]
     rows.append(row)
 
 rows.sort(key=lambda r: -r['val'][1])

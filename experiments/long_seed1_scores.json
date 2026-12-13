@@ -1,0 +1,4 @@
+{"note": "120 epochs, split by image, seed 1. Summary copied from the Colab output; the weights were lost with the session.",
+ "0": {"accuracy": 0.9719, "macro_f1": 0.9764, "confusion": [[125,0,3,7],[0,9,0,0],[0,0,471,9],[0,0,8,328]]},
+ "1": {"accuracy": 0.9896, "macro_f1": 0.9899, "confusion": [[130,0,3,2],[0,9,0,0],[0,0,478,2],[1,0,2,333]]},
+ "2": {"accuracy": 0.9854, "macro_f1": 0.9911}}

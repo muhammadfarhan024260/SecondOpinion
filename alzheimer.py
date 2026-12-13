@@ -449,7 +449,7 @@ def main():
     parser.add_argument('--zip')
     parser.add_argument('--image')
     parser.add_argument('--model', type=int, default=1, choices=list(MODELS))
-    parser.add_argument('--epochs', type=int, default=60)
+    parser.add_argument('--epochs', type=int, default=120)
     parser.add_argument('--lr', type=float, default=1e-3)
     parser.add_argument('--seed', type=int, default=0)
     args = parser.parse_args()

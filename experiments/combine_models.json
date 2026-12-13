@@ -1,134 +1,134 @@
 [
  {
-  "option": "All nine models, with mirrored copy",
+  "option": "All three",
   "val": [
-   97.71,
-   98.32
+   99.69,
+   99.74
   ],
   "test": [
-   97.4,
-   97.97
+   98.75,
+   98.84
   ]
  },
  {
   "option": "All nine models",
   "val": [
-   97.08,
-   97.95
+   99.69,
+   99.74
   ],
   "test": [
-   96.98,
-   97.59
+   98.75,
+   98.84
   ]
  },
  {
   "option": "ConvNeXt V2 + Hybrid, with mirrored copy",
   "val": [
-   97.08,
-   97.89
+   99.58,
+   99.68
   ],
   "test": [
-   96.74,
-   97.49
+   99.38,
+   99.49
   ]
  },
  {
   "option": "All three, with mirrored copy",
   "val": [
-   96.67,
-   97.64
+   99.58,
+   99.68
   ],
   "test": [
-   96.56,
-   97.36
+   99.06,
+   99.09
+  ]
+ },
+ {
+  "option": "All nine models, with mirrored copy",
+  "val": [
+   99.58,
+   99.68
+  ],
+  "test": [
+   99.06,
+   99.09
   ]
  },
  {
   "option": "ConvNeXt V2 + Hybrid",
   "val": [
-   96.25,
-   97.29
+   99.27,
+   99.49
   ],
   "test": [
-   96.01,
-   96.9
-  ]
- },
- {
-  "option": "All three",
-  "val": [
-   96.11,
-   97.26
-  ],
-  "test": [
-   95.8,
-   96.81
-  ]
- },
- {
-  "option": "ConvNeXt V2 alone, with mirrored copy",
-  "val": [
-   95.45,
-   96.87
-  ],
-  "test": [
-   94.97,
-   96.0
-  ]
- },
- {
-  "option": "Hybrid alone, with mirrored copy",
-  "val": [
-   95.28,
-   96.15
-  ],
-  "test": [
-   94.86,
-   96.05
-  ]
- },
- {
-  "option": "ConvNeXt V2 alone",
-  "val": [
-   94.06,
-   95.57
-  ],
-  "test": [
-   93.58,
-   94.96
-  ]
- },
- {
-  "option": "Hybrid alone",
-  "val": [
-   93.72,
-   93.56
-  ],
-  "test": [
-   92.85,
-   94.58
+   99.06,
+   99.3
   ]
  },
  {
   "option": "ResNet alone, with mirrored copy",
   "val": [
-   91.46,
-   92.91
+   99.17,
+   99.22
   ],
   "test": [
-   91.6,
-   93.5
+   97.5,
+   97.88
+  ]
+ },
+ {
+  "option": "ConvNeXt V2 alone, with mirrored copy",
+  "val": [
+   98.85,
+   99.18
+  ],
+  "test": [
+   99.06,
+   99.18
+  ]
+ },
+ {
+  "option": "ConvNeXt V2 alone",
+  "val": [
+   98.75,
+   99.12
+  ],
+  "test": [
+   98.54,
+   98.79
+  ]
+ },
+ {
+  "option": "Hybrid alone",
+  "val": [
+   98.85,
+   99.05
+  ],
+  "test": [
+   97.71,
+   98.04
   ]
  },
  {
   "option": "ResNet alone",
   "val": [
-   89.97,
-   92.45
+   98.65,
+   98.97
   ],
   "test": [
-   89.86,
-   92.73
+   97.6,
+   97.95
+  ]
+ },
+ {
+  "option": "Hybrid alone, with mirrored copy",
+  "val": [
+   98.33,
+   98.68
+  ],
+  "test": [
+   98.23,
+   98.43
   ]
  }
 ]
